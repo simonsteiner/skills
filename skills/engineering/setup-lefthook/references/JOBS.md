@@ -88,13 +88,13 @@ pre-commit:
     - name: file-tokens
       script: check-file-tokens.py
       runner: python3
-      args: --max-tokens 5000 {staged_files}
+      args: --max-tokens 5000 -- {staged_files}
     # No em or en dashes in the staged files: they read as machine-written. Same
     # exemptions as file-tokens; a file that must hold them goes in `exclude:`.
     - name: dashes
       script: check-dashes.py
       runner: python3
-      args: "{staged_files}"
+      args: -- {staged_files}
   commands:
     …
 ```
