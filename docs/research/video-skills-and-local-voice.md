@@ -1,6 +1,6 @@
 # Video skills: Remotion, promo-video and a local voice
 
-What [remotion-dev/skills](https://github.com/remotion-dev/skills) (at `a3f4098`, 2026-11-24), [AKCodez/promo-video-skill](https://github.com/AKCodez/promo-video-skill) (at `e0f8d78`, 2026-04-05) and [Vanilagy/mediabunny](https://github.com/Vanilagy/mediabunny) offer this repo, assessed 2026-10-27, with a trial run on 2026-10-30. GitHub detects no license on either skills repo.
+What [remotion-dev/skills](https://github.com/remotion-dev/skills) (at `30d4553`, 2026-10-26), [AKCodez/promo-video-skill](https://github.com/AKCodez/promo-video-skill) (at `e0f8d78`, 2026-04-05) and [Vanilagy/mediabunny](https://github.com/Vanilagy/mediabunny) offer this repo, assessed 2026-10-27, with a trial run on 2026-10-30. GitHub detects no license on either skills repo.
 
 > **Research notes, 2026-11-29.** Done: a local voice service (Chatterbox behind an OpenAI-style `POST /v1/audio/speech`, in a private repo) and a trial promo for one of my own sites. Not done: no `video` kit in `third-party/skills.json` and no owned `voiceover` skill.
 
@@ -15,7 +15,7 @@ What [remotion-dev/skills](https://github.com/remotion-dev/skills) (at `a3f4098`
 
 | Source | Verdict | Why |
 |---|---|---|
-| `remotion-dev/skills` | **Kit** | 12 skills behind a router, `remotion-best-practices`, which loads the others' `REFERENCE.md` on demand. Version-tagged and active. Its lint caught real pitfalls in the trial (`background-image`, `objectFit` in `style`). |
+| `remotion-dev/skills` | **Kit** | 12 skills behind a router (14 by `a3f4098`, 2026-11-24, which adds `remotion-elements` and `remotion-license`), `remotion-best-practices`, which loads the others' `REFERENCE.md` on demand. Version-tagged and active. Its lint caught real pitfalls in the trial (`background-image`, `objectFit` in `style`). |
 | `remotion-dev/remotion/.agents/skills` | Skip | About 60 internal skills (`release`, `pr`, `studio-perf`, `upgrade-mediabunny`…). Its own `skill-locations` skill says public skills live in `packages/skills`, mirrored to `remotion-dev/skills`. |
 | `AKCodez/promo-video-skill` | **Kit, with the voice step replaced** | One long workflow: brand discovery, scenes, voiceover, Whisper timing, landscape and portrait renders. No license, so it can never be vendored. Needs `remotion-best-practices`. |
 | `Vanilagy/mediabunny` | Nothing to curate | Only a contributor `CLAUDE.md`. Its `llms.txt` is enough. |
