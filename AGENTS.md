@@ -36,6 +36,7 @@ npx changeset  # add a changeset for a user-visible change
 - **A curated skill records its `invocation` in `skills.json`.** `"user"` when its frontmatter sets `disable-model-invocation: true`, else `"model"`; lint requires it and `sync-third-party.py --check` compares it with the installed copy.
 - **Curated, never vendored.** A third-party skill is an entry in `third-party/skills.json`, installed by `scripts/sync-third-party.py`; it never goes in `skills/`, the catalog or `plugin.json` ([ADR 0002](docs/adr/0002-curate-third-party-skills-instead-of-vendoring.md)).
 - **A retired or declined curated skill moves to its source's `archived` list with the reason**, never out of `skills.json`.
+- **Usage numbers alone don't retire a curated skill; ask first.** Some load only in one kind of project: `cloudflare` and `wrangler` stay for Cloudflare Pages work through months with no loads (PR 91 reverted their archiving).
 
 ### Authoring
 
@@ -62,6 +63,8 @@ npx changeset  # add a changeset for a user-visible change
 
 ## Docs
 
+- **Findings go in the repo, not in agent memory.** Agent memory stays on one machine. Measurements go in `docs/session-mining.md` or `docs/evals.md`, assessments and trials in `docs/research/`, decisions in `docs/adr/`.
+- **This repo is public; keep my private repos generic.** Describe a private project by what it is ("a local voice service", "one of my own sites"), never by its name, URL, branch or paths, in files, commit messages and PR bodies alike. `gh repo view <owner>/<name> --json visibility` says which are private.
 - **No deploy step:** merging to `main` publishes, since skills.sh installs straight from this repo; `.github/workflows/changelog.yml` then writes `CHANGELOG.md` from the changesets ([ADR 0006](docs/adr/0006-apply-changesets-on-main-without-a-version-pr.md)).
 - `README.md`: what the repo is, how to install it, and the generated skill catalog.
 - `docs/setup.md`: what the sync does and when to rerun it, every check and the git hooks.
