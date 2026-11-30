@@ -1,5 +1,11 @@
 # simonsteiner-skills
 
+## 1.20.1
+
+### Patch Changes
+
+- [#111](https://github.com/simonsteiner/skills/pull/111) [`d80eb01`](https://github.com/simonsteiner/skills/commit/d80eb0197dd68b09b4d63f8b16a7d47677af1b5c) Thanks [@simonsteiner](https://github.com/simonsteiner)! - `pr-body` updates an existing PR's description through a bundled `set-body.sh`, which refuses an empty file, a body it can't read and a body under half the current length, and reads the result back (exit 1 means nothing was sent, exit 2 that it may have been), so an edit built from a failed read can no longer erase a description. `attach-media`'s recipe for placing a capture inside an existing body now checks the fetched body isn't empty before sending it.
+
 ## 1.20.0
 
 ### Minor Changes
