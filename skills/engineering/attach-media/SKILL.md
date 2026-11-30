@@ -41,7 +41,7 @@ gh pr edit 12 --body-file "$shots/body.md" \
 - **Alt text:** write what the image shows, not the file name. For an appended file give it after `#`: `--attach './login.png#The login error state'`.
 - **Video:** `![](./flow.mp4)` alone in its paragraph becomes the bare URL GitHub renders as a player; anywhere else it degrades to a link. A bare `./flow.mp4` line is not a reference and stays as written.
 - **Not rewritten:** paths inside code spans or fences, and HTML `<img src>`. Use Markdown references.
-- **Existing body:** `gh pr edit <n> --attach <file>` with no body flag keeps the body and appends the file. To place it inside the existing text, fetch the body (`gh pr view <n> --json body --jq .body > /tmp/body.md`), add the reference, and pass `--body-file`.
+- **Existing body:** `gh pr edit <n> --attach <file>` with no body flag keeps the body and appends the file. To place it inside the existing text, fetch the body into the captures' folder from the repo's checkout (or with `GH_REPO=<owner>/<repo>`), and go on only once it holds the description: `gh pr view <n> --json body --jq .body > "$shots/body.md" && grep -q '[^[:space:]]' "$shots/body.md"`. Outside the repo the fetch fails and leaves an empty file, and passing that as `--body-file` erases the description. Then add the reference and pass `--body-file`, in the same call as the fetch.
 - **Partial failure:** what uploaded is still written, the command exits non-zero, and the error names the file. Fix that file and attach it with a second edit; don't rerun the whole command, which uploads every file again.
 
 When this is a step in writing a PR body, hand the body back to that step with the `--attach` flags it needs, rather than posting it yourself.

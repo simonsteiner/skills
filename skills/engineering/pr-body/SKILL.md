@@ -2,6 +2,7 @@
 name: pr-body
 description: >
   Writes a pull request's title and body, shaped by the kind of change: a fix shows before → after, a feature shows it working, a refactor shows nothing changed, a chore stays a few lines. Use before every `gh pr create`, even for a PR that seems too small to need it, when the user says "open a PR", "commit and open a PR", "push and open a PR" or "open it as a stacked PR", when opening a PR is the last step of a bigger ask, and when another workflow reaches its open-a-PR step. Also use when writing, rewriting or updating a PR description. Not for reading, reviewing or merging an existing PR.
+compatibility: Requires an authenticated gh CLI; updating a body also needs jq.
 ---
 
 # PR Body
@@ -165,7 +166,8 @@ PR titles usually become the squash commit's subject, so follow the repo's title
 - Every Evidence line is something that was actually run or measured.
 - Nothing is left in angle brackets, and no section is there just because the template has it.
 - Open it ready for review, not as a draft, unless the user asked for a draft: review bots skip drafts.
-- `gh pr create` and `gh pr edit` go through GraphQL. If they fail on GraphQL's rate limit, the REST limit is separate: write the body to a file and use `gh api repos/{owner}/{repo}/pulls -f title=<title> -f head=<branch> -f base=<base> -F body=@<file>` to open, or `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -F body=@<file>` to edit.
+- **Updating an existing PR's body:** write the whole new body to a file, then run [scripts/set-body.sh](scripts/set-body.sh) `<n> <file>` from the repo's checkout (or with `GH_REPO=<owner>/<repo>`), never a hand-built `gh pr edit --body-file` or `gh api -X PATCH`. The one exception is an update that uploads captures with `--attach`, which the script can't do: that one goes through attach-media: call the Skill tool with "attach-media", fetch the current body as its *Existing body* bullet says, then send with its `gh pr edit --body-file … --attach`. An edit built from a read that failed (`gh pr view` run outside the repo prints nothing) sends an empty body and erases the description; the script refuses an empty file, a body it can't read, and a file under half the current length (`--shrink` when that's meant), sends through REST, and reads the body back. Exit 1: nothing sent. Exit 2: it may have been sent; check the PR before retrying.
+- `gh pr create` goes through GraphQL. If it fails on GraphQL's rate limit, the REST limit is separate: write the body to a file and use `gh api repos/{owner}/{repo}/pulls -f title=<title> -f head=<branch> -f base=<base> -F body=@<file>`.
 - Every `#N` is a link you meant: GitHub turns `#3` in prose ("the #3 cause") into a link to issue 3. Rephrase, or escape it as `\#3`.
 
 See [CREDITS.md](CREDITS.md) for the upstream skills this adapts.
