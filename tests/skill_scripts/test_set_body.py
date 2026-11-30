@@ -4,6 +4,7 @@
 """
 
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -105,6 +106,16 @@ class SetBodyTest(unittest.TestCase):
         result = self.gh.run(SCRIPT, 7, self.body_file(NEW), env={"GH_REPO": "ghe.example.com/o/r"})
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual({c["env"].get("GH_HOST") for c in self.gh.calls}, {"ghe.example.com"})
+
+    def test_refuses_without_jq_before_calling_gh(self):
+        bin_dir = self.tmp / "nojq"  # a PATH with bash and gh but no jq
+        bin_dir.mkdir()
+        (bin_dir / "bash").symlink_to(shutil.which("bash"))
+        (bin_dir / "gh").symlink_to(self.tmp / "bin" / "gh")
+        result = self.gh.run(SCRIPT, 7, self.body_file(NEW), env={"PATH": str(bin_dir)})
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("needs jq", result.stderr)
+        self.assertEqual(self.gh.calls, [])
 
     def test_refuses_bad_arguments_without_calling_gh(self):
         body = self.body_file(NEW)

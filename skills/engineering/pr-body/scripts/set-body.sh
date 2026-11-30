@@ -25,6 +25,7 @@ pr="${1:-}" file="${2:-}" shrink="${3:-}"
 [[ "$pr" =~ ^[0-9]+$ ]] || { echo "error: expected a PR number, got '$pr'" >&2; exit 1; }
 [[ -f "$file" ]] || { echo "error: no body file at '$file'" >&2; exit 1; }
 [[ -z "$shrink" || "$shrink" == --shrink ]] || { echo "error: unknown option '$shrink'" >&2; exit 1; }
+command -v jq >/dev/null || { echo "error: set-body.sh needs jq. Nothing sent" >&2; exit 1; }
 new="$(<"$file")"
 [[ -n "${new//[[:space:]]/}" ]] || { echo "error: $file is empty; nothing sent" >&2; exit 1; }
 
