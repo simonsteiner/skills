@@ -165,7 +165,8 @@ PR titles usually become the squash commit's subject, so follow the repo's title
 - Every Evidence line is something that was actually run or measured.
 - Nothing is left in angle brackets, and no section is there just because the template has it.
 - Open it ready for review, not as a draft, unless the user asked for a draft: review bots skip drafts.
-- `gh pr create` and `gh pr edit` go through GraphQL. If they fail on GraphQL's rate limit, the REST limit is separate: write the body to a file and use `gh api repos/{owner}/{repo}/pulls -f title=<title> -f head=<branch> -f base=<base> -F body=@<file>` to open, or `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -F body=@<file>` to edit.
+- **Updating an existing PR's body:** write the whole new body to a file, then run [scripts/set-body.sh](scripts/set-body.sh) `<n> <file>` from the repo's checkout (or with `GH_REPO=<owner>/<repo>`), never a hand-built `gh pr edit --body-file` or `gh api -X PATCH`. An edit built from a read that failed (`gh pr view` run outside the repo prints nothing) sends an empty body and erases the description; the script refuses an empty file, a body it can't read, and a file under half the current length (`--shrink` when that's meant), sends through REST, and reads the body back. Exit 1 sent nothing unless it says the body reads back different.
+- `gh pr create` goes through GraphQL. If it fails on GraphQL's rate limit, the REST limit is separate: write the body to a file and use `gh api repos/{owner}/{repo}/pulls -f title=<title> -f head=<branch> -f base=<base> -F body=@<file>`.
 - Every `#N` is a link you meant: GitHub turns `#3` in prose ("the #3 cause") into a link to issue 3. Rephrase, or escape it as `\#3`.
 
 See [CREDITS.md](CREDITS.md) for the upstream skills this adapts.
