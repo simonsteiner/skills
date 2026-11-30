@@ -33,10 +33,10 @@ class SetBodyTest(unittest.TestCase):
     def patches(self):
         return [c for c in self.gh.calls if c["args"][:2] == ["api", "-X"]]
 
-    def run_with(self, text, *args, old=OLD, landed=None):
+    def run_with(self, text, *args, old=OLD, landed=None, patch=None, read_back=None):
         self.gh.on("api", PR, "--jq", '.body // ""', json={"body": old}, once=True)
-        self.gh.on("api", "-X", "PATCH", PR, json={"html_url": URL})
-        self.gh.on("api", PR, "--jq", '.body // ""', json={"body": text if landed is None else landed})
+        self.gh.on("api", "-X", "PATCH", PR, **(patch or {"json": {"html_url": URL}}))
+        self.gh.on("api", PR, "--jq", '.body // ""', **(read_back or {"json": {"body": text if landed is None else landed}}))
         return self.gh.run(SCRIPT, 7, self.body_file(text), *args)
 
     def test_sends_the_file_and_prints_the_url_once_it_reads_back(self):
@@ -83,8 +83,19 @@ class SetBodyTest(unittest.TestCase):
 
     def test_fails_when_the_body_reads_back_different(self):
         result = self.run_with(NEW, landed="")
-        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.returncode, 2)
         self.assertIn("reads back different", result.stderr)
+
+    def test_a_failed_send_exits_2_since_it_may_have_landed(self):
+        result = self.run_with(NEW, patch={"stderr": "HTTP 502\n", "exit": 1})
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("may still have landed", result.stderr)
+
+    def test_a_failed_read_back_after_the_send_exits_2(self):
+        result = self.run_with(NEW, read_back={"stderr": "connection reset\n", "exit": 1})
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("couldn't read", result.stderr)
+        self.assertEqual(len(self.patches()), 1)
 
     def test_gh_repo_skips_the_checkout_lookup_and_sets_the_host(self):
         self.gh.rules = [r for r in self.gh.rules if r["args"][:2] != ["repo", "view"]]

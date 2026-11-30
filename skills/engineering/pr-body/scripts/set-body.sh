@@ -11,6 +11,8 @@ set -euo pipefail
 # when a much shorter body is meant. Sends the edit through REST, so GraphQL's rate limit
 # doesn't apply, then reads the body back and fails unless it matches the file. Prints
 # the PR's URL.
+# Exit 1: refused, nothing sent. Exit 2: the body may have been sent but isn't confirmed
+# (the send or the read-back failed, or it reads back different); check the PR before retrying.
 # Set GH_REPO=[HOST/]owner/repo to target another repo, e.g. a fork with an upstream remote.
 # Without GH_REPO, the checkout's repo and its host, GitHub Enterprise included.
 
@@ -46,8 +48,10 @@ if [[ -z "$shrink" ]] && (( ${#new} * 2 < ${#old} )); then
   exit 1
 fi
 
-pr_url="$(jq -n --arg b "$new" '{body: $b}' | gh api -X PATCH "$url" --input - --jq .html_url)"
-landed="$(gh api "$url" --jq '.body // ""')"
+pr_url="$(jq -n --arg b "$new" '{body: $b}' | gh api -X PATCH "$url" --input - --jq .html_url)" \
+  || { echo "error: sending PR $pr's body failed; it may still have landed, so check the PR before retrying" >&2; exit 2; }
+landed="$(gh api "$url" --jq '.body // ""')" \
+  || { echo "error: sent, but couldn't read PR $pr's body back; check $pr_url" >&2; exit 2; }
 [[ "$landed" == "$new" ]] \
-  || { echo "error: PR $pr's body reads back different from $file; check $pr_url" >&2; exit 1; }
+  || { echo "error: PR $pr's body reads back different from $file; check $pr_url" >&2; exit 2; }
 echo "$pr_url"
