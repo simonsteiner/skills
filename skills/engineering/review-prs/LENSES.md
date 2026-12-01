@@ -40,12 +40,11 @@ Part of the Correctness axis. A **Security** finding names five things: the lowe
 
 ## Scale
 
-Part of the Correctness axis, labelled **Perf**. A **Perf** finding names four things: the input that grows (rows, users, files, events, payload size), the cost per unit of it (a query per row, a pass over the list per item, the whole payload in memory), roughly the size at which it hurts (a timeout, a memory limit, a rate limit), and why real data gets there (a table that grows with use, a list the user controls, a documented limit). Missing one, it's a **Smell** at most: a slower loop on input that stays small is not a finding.
+Part of the Correctness axis, labelled **Perf**. A **Perf** finding names four things: the input that grows (rows, users, files, events, payload size), the cost per unit of it (a query per row, a pass over the list per item, the whole payload in memory), roughly the size at which it hurts (a timeout, a memory limit, a rate limit), and why real data gets there (a table that grows with use, a list the user controls, a documented limit). Missing one, it isn't **Perf**: when only a fact outside the repo is missing, name that fact in the summary as not checked; when the input stays small, drop it.
 
 Look for what the diff makes grow with the data: a query or request inside a loop (N+1), a nested pass over the same growing list, a query or listing with no limit or pagination, a whole file or response read into memory where it could stream, a cache or map that only ever grows, and a network call with no timeout, or a retry with no backoff and no cap, so one slow dependency multiplies the load on it.
 
 - **Don't guess what the repo can't show.** Production data sizes, traffic and indexes that live only in a deployed database go in the summary as not checked, with the fact that would settle it; a migration or schema in the repo counts as shown.
-- **Rate by the cliff, not the slope.** A failure (timeout, out of memory, a rate limit hit, a lock held across the request) at a size real data reaches is worth fixing in the PR; a constant factor on a path that stays fast enough is a follow-up at most.
 
 ## Standards
 
@@ -72,7 +71,7 @@ For whoever posts and fixes (Steps 2 and 4), not for a review sub-agent: it retu
 **Weigh a grounded finding.** A real trigger doesn't mean this PR must handle it: bots review every push, so fixing everything never converges, each round landing on the last fix. Weigh three things together, with no threshold on any one:
 
 - **Reach**: does a real user, in a setup the code claims to support (its docs, compatibility line, spec), get into the triggering state? That someone could construct it isn't enough.
-- **Consequence**: a silent wrong result, lost data or a leaked credential matters even when rare; a loud failure that says what to do is acceptable in a rare setup.
+- **Consequence**: a silent wrong result, lost data or a leaked credential matters even when rare; a loud failure that says what to do is acceptable in a rare setup. For **Perf**, the cliff counts, not the slope: a failure (timeout, out of memory, a rate limit hit, a lock held across the request) at a size real data reaches is worth fixing in the PR; a constant factor on a path that stays fast enough is a follow-up at most.
 - **Fix**: does it close a defect, or make the code handle a case it never claimed to handle (another host form, input shape or mode)? The second is a feature, outside the PR's scope.
 
 All three say fix → post it to fix. A rare setup with a loud failure, or a fix that's a feature → defer it. A severe consequence on a narrow reach → post it and say it's the user's call. On lines the last fix round wrote: a defect in that fix gets fixed; a request to extend it is usually deferred.
