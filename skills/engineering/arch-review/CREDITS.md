@@ -8,6 +8,8 @@ Adapted from three MIT-licensed skills:
 
 The one-way / two-way door label on each candidate is an idea from the `review-and-recommend` skill in <https://github.com/kentcdodds/kcd-skills>, reworded; no text is carried over.
 
+The overview's system map and its unenforced invariants, and the failure-modes question in the maintainability lens, are ideas from a public adversarial codebase-audit prompt, <https://x.com/thekitze/status/2127462939192148337>, reworded; no text is carried over.
+
 The three licenses follow. They share the same terms; only the copyright line differs.
 
 ---

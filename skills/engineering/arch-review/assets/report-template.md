@@ -53,7 +53,7 @@ Status: `todo` · `in-progress` · `pr-open` · `merged` · `blocked` · `droppe
 - **State:** <each piece of state and the one module that owns it>
 - **Persistence and caches:** <stores, files, caches, and what invalidates each>
 - **Background work:** <queues, timers, async flows, and what starts them>
-- **Trust boundaries:** <where outside input enters and what checks it>
+- **Outside input:** <where it enters and what checks it>
 
 ### Unenforced invariants
 
