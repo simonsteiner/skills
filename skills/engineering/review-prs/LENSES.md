@@ -6,6 +6,7 @@ Read in Step 2. Each lens lists only what the model would otherwise miss.
 
 - Correctness
 - Security
+- Scale
 - Standards
 - Smell baseline
 - Spec
@@ -14,6 +15,16 @@ Read in Step 2. Each lens lists only what the model would otherwise miss.
 ## Correctness
 
 Look past the hunk to callers and callees the diff doesn't touch: a changed return shape, a new `null`, a renamed key, a swallowed error, a lock or ordering assumption. A new behaviour with no test, or a test that can't fail (asserts the mock), is a **Test** finding.
+
+Follow the failure path too, not just the happy one. The defects a diff review misses most:
+
+- **Half-written state**: a step fails after an earlier one committed (a row written, a file renamed, a message sent), and nothing undoes it or lets a rerun finish it.
+- **Repeating what can't be repeated**: a retry, a redelivered message or a double submit runs a charge, an insert or a send twice; look for the idempotency key or the unique constraint that should stop it.
+- **Check, then act**: a read decides a write with nothing holding the state in between (no lock, no transaction, no conditional update), so two concurrent callers both pass the check.
+- **Leaks on the error path**: a listener, timer, subscription, connection or file handle released only when the call succeeds.
+- **Units that drift**: local time against UTC, bytes against characters, floats for money, a truncating division.
+
+Name the interleaving or the failing step that triggers it; "this could race" is not a finding.
 
 A test whose expected value changed in the same diff as the code it tests is suspect: the change may bend the test to the new output rather than fix the code. Each one needs a reason from the intended behaviour: the spec, the issue, the PR body. An expectation that changed with no such reason is a **Test** finding; quote the old and new value.
 
@@ -26,6 +37,15 @@ Part of the Correctness axis. A **Security** finding names five things: the lowe
 - **Rate what the trigger demonstrates.** The **rating** goes in brackets after the label, ahead of an outside finding's source: ``**Security** (high): …``, ``**Security** (high; Semgrep `jwt-none-alg`): …``. Critical: an unauthenticated actor gets code execution, the whole data store, or arbitrary accounts. High: a control is fully defeated with real consequences, such as auth bypass, cross-tenant read or write, stored script running for other users, authenticated code execution, or an unauthenticated remote stop of a shared service. Medium: a real boundary violation with narrow reach or uncommon preconditions. Low: non-secret internals disclosed. Between high and medium, ask whether the control is defeated or only weakened; if you can't state the damage, it's lower than it feels.
 - **Fix at the last trusted decision point**: name the invariant the code must enforce and the narrowest change that enforces it there, with a regression test that fails today.
 - **Ground it in source and local tests only.** Never probe a deployed endpoint, a shared environment or a real account to prove a finding.
+
+## Scale
+
+Part of the Correctness axis, labelled **Perf**. A **Perf** finding names four things: the input that grows (rows, users, files, events, payload size), the cost per unit of it (a query per row, a pass over the list per item, the whole payload in memory), roughly the size at which it hurts (a timeout, a memory limit, a rate limit), and why real data gets there (a table that grows with use, a list the user controls, a documented limit). Missing one, it's a **Smell** at most: a slower loop on input that stays small is not a finding.
+
+Look for what the diff makes grow with the data: a query or request inside a loop (N+1), a nested pass over the same growing list, a query or listing with no limit or pagination, a whole file or response read into memory where it could stream, a cache or map that only ever grows, and a network call with no timeout, or a retry with no backoff and no cap, so one slow dependency multiplies the load on it.
+
+- **Don't guess what the repo can't show.** Production data sizes, traffic and indexes that live only in a deployed database go in the summary as not checked, with the fact that would settle it; a migration or schema in the repo counts as shown.
+- **Rate by the cliff, not the slope.** A failure (timeout, out of memory, a rate limit hit, a lock held across the request) at a size real data reaches is worth fixing in the PR; a constant factor on a path that stays fast enough is a follow-up at most.
 
 ## Standards
 
