@@ -12,7 +12,7 @@
 
 `<YYYY-MM-DD>` · at `<sha>` (`<branch>`) · scope: <direction, or the churn hot spots and how they were found> · glossary: `<GLOSSARY.md | none>` · ADRs read: <list>
 
-**Jump to:** [Status](#status) · [Where it hurts](#where-it-hurts) · [Smaller findings](#smaller-findings) · [Recommendation](#recommendation) · cards: [C1](C1-<card-slug>.md) · [C2](C2-<card-slug>.md)
+**Jump to:** [Status](#status) · [System map](#system-map) · [Where it hurts](#where-it-hurts) · [Smaller findings](#smaller-findings) · [Recommendation](#recommendation) · cards: [C1](C1-<card-slug>.md) · [C2](C2-<card-slug>.md)
 
 <details>
 <summary>Legend</summary>
@@ -46,6 +46,18 @@ Strength: 🟢 Strong · 🟡 Worth exploring · ⚪ Speculative · 🔴 live de
 Door: ↔ two-way (a revert undoes it) · 🚪 one-way (a data migration, a published wire or file format, deleted user data; stops at Step 6 for the user).
 Lens: `deepening` · `maintainability` · `coupling`.
 Status: `todo` · `in-progress` · `pr-open` · `merged` · `blocked` · `dropped`. `blocked` and `dropped` always carry a reason in Notes.
+
+## System map
+
+- **Entry points:** <CLI commands, routes, jobs, hooks that start work>
+- **State:** <each piece of state and the one module that owns it>
+- **Persistence and caches:** <stores, files, caches, and what invalidates each>
+- **Background work:** <queues, timers, async flows, and what starts them>
+- **Trust boundaries:** <where outside input enters and what checks it>
+
+### Unenforced invariants
+
+1. <the rule> · relied on at `<path:line>` · broken by <input or event> · <C1 | S2 | safe because …>
 
 ## Where it hurts
 
