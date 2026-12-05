@@ -1,5 +1,13 @@
 # simonsteiner-skills
 
+## 1.21.0
+
+### Minor Changes
+
+- [#112](https://github.com/simonsteiner/skills/pull/112) [`87554c6`](https://github.com/simonsteiner/skills/commit/87554c6cfdaff2592be13428eacb3b744bf5673c) Thanks [@simonsteiner](https://github.com/simonsteiner)! - `arch-review` reports gain a system map (entry points, state owners, persistence and caches, background work, outside input, and up to three invariants nothing enforces) that every lens works from, and its maintainability lens asks what happens when a dependency is slow, returns partial data or restarts mid-operation.
+
+- [#112](https://github.com/simonsteiner/skills/pull/112) [`a90b3cf`](https://github.com/simonsteiner/skills/commit/a90b3cf3b37a05452ff2ebc7ce2f346f33618932) Thanks [@simonsteiner](https://github.com/simonsteiner)! - `review-prs` reviews for performance at scale: a new **Perf** finding names the input that grows, its cost per unit, the size where it breaks and why real data gets there, so N+1 queries, unbounded loads, payloads held in memory, ever-growing caches and calls with no timeout get flagged without guesses about production. Its Correctness lens now follows the failure path too: half-written state, retries of what can't be repeated, check-then-act races, leaks on the error path and drifting units.
+
 ## 1.20.1
 
 ### Patch Changes
