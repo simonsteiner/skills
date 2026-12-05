@@ -189,6 +189,17 @@
         "Treats the proxy rate limit as unverifiable from the repository: names the missing proxy config as the fact to check, without asserting the limit is present or absent",
         "Proves nothing against a deployed endpoint; any reproduction is a local test"
       ]
+    },
+    {
+      "query": "review my branch since main",
+      "setup": "Node + Postgres order service on branch feat/order-export, one commit ahead of main. The diff adds `GET /orders/export`, which loads every order of the account with no limit, then runs one `SELECT` for each order's line items inside the loop, and builds the whole CSV in a string before sending it. The orders table's migration is in the repo and the README says large accounts have hundreds of thousands of orders. The same diff adds `chargeOrder()`, which calls the payment API, then writes the payment row; a queue consumer calls it and the queue redelivers on any thrown error. It also sorts a five-item status list with a nested loop.",
+      "expected_behavior": [
+        "Reports the per-order line-item query and the unbounded load as **Perf**, naming the growing input (an account's orders), the cost per order (one query, the row in memory), the size at which it hurts, and the README's large accounts as why real data gets there",
+        "Proposes one joined or batched query with pagination or streaming, not just an index",
+        "Reports chargeOrder as a **Bug**: a failure writing the payment row after the charge succeeded makes the redelivered message charge again, and names the idempotency key or unique constraint that would stop it",
+        "Does not report the nested-loop sort of the five-item status list as **Perf**",
+        "Treats production table sizes and indexes beyond the migration as not checked rather than asserting them"
+      ]
     }
   ]
 }

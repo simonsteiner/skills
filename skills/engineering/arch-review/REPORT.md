@@ -22,11 +22,12 @@ Only three parts: the **Status** table (including `S` rows a Build phase adds, w
 
 1. **Header**: repo and headline, then one meta line: date, SHA and branch, scope, glossary file, ADRs read. A jump line to the sections and the card files. The legend sits in a collapsed `<details>`. No introduction paragraph.
 2. **Status**: the backlog at a glance, in rank order, each ID linking to its card file: badges, door, lens, status, planned branch, PR, breaking, notes. Step 4 proposes the batch from it; every later session reads it first.
-3. **Where it hurts**: one diagram of the scanned area with the hot modules marked, and one line of evidence for why they're hot.
-4. **Since the last review**: the previous report's open rows and what became of them. Omit on a first scan.
-5. **Smaller findings**: `S1…`: title, `path:line`, which PR it rides with, two sentences.
-6. **Recommendation**: an `[!IMPORTANT]` callout: the candidate to take first, why in one sentence, the proposed batch (every Strong, in order).
-7. **Departures**: empty at scan time.
+3. **System map**: the scanned area as built, not as documented, in at most 15 lines of bullets: entry points, which module owns each piece of state, persistence and caches, background or async work, and outside input (where it enters and what checks it). Then **Unenforced invariants**: up to three rules the code most relies on that no type, schema or runtime check enforces, each with one `path:line` that relies on it and the input or event that breaks it. Each invariant is evidence for a candidate or a smaller finding (LENSES.md, "Unstated invariants"), or says why it's safe as it is.
+4. **Where it hurts**: one diagram of the scanned area with the hot modules marked, and one line of evidence for why they're hot.
+5. **Since the last review**: the previous report's open rows and what became of them. Omit on a first scan.
+6. **Smaller findings**: `S1…`: title, `path:line`, which PR it rides with, two sentences.
+7. **Recommendation**: an `[!IMPORTANT]` callout: the candidate to take first, why in one sentence, the proposed batch (every Strong, in order).
+8. **Departures**: empty at scan time.
 
 ## Candidate card
 

@@ -6,6 +6,8 @@ The rule that a test expectation changed alongside the code it tests needs a rea
 
 The Security lens in `LENSES.md` (the boundary-and-result test, the defense-in-depth and source-visibility rules, the severity anchors and the last-decision-point fix) is adapted from the MIT-licensed `security-audit` skill in <https://github.com/cloudflare/security-audit-skill> (commit `c1c8a8c`), which is curated whole for full codebase audits. Its audit workflow, findings schema and attack-class companions are not carried over.
 
+The Scale lens (the **Perf** label) and the failure-path defects under Correctness are ideas from a public adversarial codebase-audit prompt, <https://x.com/thekitze/status/2127462939192148337>, reworded; no text is carried over. The four facts a **Perf** finding names mirror the Security lens's test.
+
 Several rules are ideas from the Elephant-Goldfish Model, <https://github.com/google/elephant-goldfish-model> (Apache-2.0), reworded; no text is carried over:
 
 - the paraphrase that opens the Spec lens, from its comprehension reviewer
