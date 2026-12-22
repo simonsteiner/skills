@@ -11,7 +11,7 @@ Call the Skill tool with "codebase-design" before anything else. Use its vocabul
 5. When the interface shape is genuinely open, use codebase-design's design-it-twice pattern and take your own recommendation.
 6. Record every decision as `Q<n>: question → answer, because <fact>` in the **Decisions** block of the candidate's card. Call the Skill tool with "conventional-commit" to commit the Decisions on the candidate branch.
 7. **A one-way door stops the candidate, not the run.** The card's door says what to expect, but a design that turns out to need one counts too: a data migration, a change to a published wire or file format, or deleting user data. Mark the row `blocked` with the question in Notes, commit it, and hand back.
-8. A new domain term, or a sharpened one: call the Skill tool with "domain-modeling" and update the glossary inline. Dropping the candidate for a load-bearing reason: record it as an ADR the same way, so the next review doesn't re-suggest it, and mark the row `dropped` with the reason in Notes.
+8. A new domain term, or a sharpened one: call the Skill tool with "domain-modeling" and update the glossary inline. Dropping the candidate for a load-bearing reason: record it as an ADR the same way, adding that ADR and deleting none, so the next review doesn't re-suggest it, and mark the row `dropped` with the reason in Notes.
 
 The report is a dated record: you change only the card's Decisions and, when the candidate stops, its status row. Never rewrite a finding.
 
