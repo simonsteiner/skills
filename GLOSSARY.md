@@ -37,15 +37,19 @@ Someone else's skill listed in the curated manifest and installed from its upstr
 _Avoid_: vendored, forked, third-party copy
 
 **Source**:
-An upstream repo in the curated manifest, with the agents its skills are installed into and the skills curated from it.
+An upstream GitHub repo in the curated manifest, with its pin, the agents its skills are installed into and the skills curated from it.
 _Avoid_: upstream, provider
+
+**Pin**:
+The full upstream commit a source's skills are installed at, recorded in the curated manifest and moved only after reading the diff.
+_Avoid_: version, ref, lock
 
 **Archived skill**:
 A skill kept in its source's archived list with the reason: curated once and retired, or considered and declined. Never installed.
 _Avoid_: deleted, dropped
 
 **Outdated**:
-A curated skill whose folder upstream has changed since it was installed, so the next sync would change it.
+A curated skill whose folder upstream has changed since its source's pin. A sync still installs the pin.
 _Avoid_: drift (which `--check` uses for a copy an agent missed), stale
 
 **Store**:
@@ -61,5 +65,5 @@ The commands this repo's maintainer runs to lint, link, catalog and sync skills,
 _Avoid_: scripts (ambiguous with bundled scripts)
 
 **Sync**:
-Bringing a clone's skills up to date: fast-forward the checkout, link the owned skills into the agents, and install every curated skill at its upstream's latest.
+Bringing a clone's skills up to date: fast-forward the checkout, link the owned skills into the agents, and install every curated skill at its source's pin.
 _Avoid_: update, pull

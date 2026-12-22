@@ -26,7 +26,7 @@ npx skills@latest use mattpocock/skills@tdd                          # try a ski
 npx skills@latest find tdd                                           # search skills.sh
 npx skills@latest list -g                                            # what's installed, its source and agents
 npx skills@latest remove -g <name>                                   # uninstall, e.g. an archived curated skill
-npx skills@latest update -g                                          # update every global skill to latest
+npx skills@latest update -g                                          # update every global skill that isn't pinned
 ```
 
 For the curated skills, prefer `./scripts/sync-skills.py` over `update`: it installs exactly what `third-party/skills.json` lists, into the agents each source names, and links the agents skills.sh leaves out.

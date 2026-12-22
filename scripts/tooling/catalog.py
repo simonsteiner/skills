@@ -94,8 +94,7 @@ def bucket_block(skills, bucket):
 
 def upstream(curated):
     """The URL of a curated skill's SKILL.md on its repo's default branch."""
-    folder = curated.path.strip("/")
-    folder = "" if folder in ("", ".") else f"{folder}/"
+    folder = f"{curated.folder}/" if curated.folder else ""
     return f"https://github.com/{curated.repo}/blob/HEAD/{folder}SKILL.md"
 
 

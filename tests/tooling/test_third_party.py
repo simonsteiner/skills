@@ -17,17 +17,18 @@ from tooling.third_party import (
     install_commands,
     link,
     load,
-    outdated,
     sync,
 )
+
+A, B = "a" * 40, "b" * 40
 
 MANIFEST = {
     "agents": ["claude-code"],
     "sources": [
-        {"repo": "a/one", "why": "w", "agents": ["claude-code", "codex"],
+        {"repo": "a/one", "commit": A, "why": "w", "agents": ["claude-code", "codex"],
          "skills": [{"name": "alpha", "why": "w", "invocation": "model"}],
          "archived": [{"name": "old", "why": "w"}]},
-        {"repo": "b/two", "why": "w", "skills": [{"name": "beta", "why": "w", "invocation": "user"}]},
+        {"repo": "b/two", "commit": B, "why": "w", "skills": [{"name": "beta", "why": "w", "invocation": "user"}]},
         {"repo": "c/none", "why": "w", "skills": [], "archived": [{"name": "gone", "why": "w"}]},
     ],
 }
@@ -54,8 +55,8 @@ class ThirdPartyTest(unittest.TestCase):
         if mtime is not None:
             os.utime(folder / "SKILL.md", (mtime, mtime))
 
-    def locked(self, name, source, kind="github"):
-        self.lock[name] = {"source": source, "sourceType": kind}
+    def locked(self, name, source, kind="github", commit=None):
+        self.lock[name] = {"source": source, "sourceType": kind, **({"commit": commit, "ref": commit} if commit else {})}
 
     def findings(self, owned=()):
         self.home.lock.parent.mkdir(parents=True, exist_ok=True)
@@ -63,9 +64,9 @@ class ThirdPartyTest(unittest.TestCase):
         return [(str(f), f.fails) for f in check(self.manifest, self.home, owned)]
 
     def good_install(self):
-        for name, repo in (("alpha", "a/one"), ("beta", "b/two")):
+        for name, repo, commit in (("alpha", "a/one", A), ("beta", "b/two", B)):
             self.installed(name, text=USER_INVOKED if name == "beta" else "same")
-            self.locked(name, repo)
+            self.locked(name, repo, commit=commit)
         codex = self.home.agent_dir("codex")
         codex.mkdir(parents=True)
         (codex / "alpha").symlink_to(self.home.store / "alpha")
@@ -77,11 +78,31 @@ class ThirdPartyTest(unittest.TestCase):
 
     def test_install_commands_skip_a_source_with_nothing_curated(self):
         self.assertEqual([cmd for _, cmd in install_commands(self.manifest)], [
-            ["npx", "--yes", "skills@latest", "add", "a/one", "--global", "--yes",
+            ["npx", "--yes", third_party.SKILLS_CLI, "add", f"a/one@{A}", "--global", "--yes",
              "--skill", "alpha", "--agent", "claude-code", "--agent", "codex"],
-            ["npx", "--yes", "skills@latest", "add", "b/two", "--global", "--yes",
+            ["npx", "--yes", third_party.SKILLS_CLI, "add", f"b/two@{B}", "--global", "--yes",
              "--skill", "beta", "--agent", "claude-code"],
         ])
+
+    def test_the_cli_runs_at_an_exact_version(self):
+        self.assertRegex(third_party.SKILLS_CLI, r"\Askills@\d+\.\d+\.\d+\Z")
+
+    def test_an_install_away_from_its_pin_fails(self):
+        self.good_install()
+        self.locked("alpha", "a/one", commit=B)
+        self.locked("beta", "b/two")
+        self.assertEqual(self.findings(), [
+            ("pin       alpha installed at bbbbbbb, manifest pins aaaaaaa; run the sync", True),
+            ("pin       beta installed with no commit on record, manifest pins bbbbbbb; run the sync", True),
+        ])
+
+    def test_an_install_at_its_pin_but_not_held_there_fails(self):
+        # What a sync from before the pins left: the CLI records the commit, and no ref.
+        self.good_install()
+        del self.lock["alpha"]["ref"]
+        self.assertEqual(self.findings()[0], (
+            ("pin       alpha installed at the pinned aaaaaaa but not held there, so `skills update` can move it; "
+            "run the sync"), True))
 
     def test_a_good_install_is_all_ok(self):
         self.good_install()
@@ -176,15 +197,36 @@ class ThirdPartyTest(unittest.TestCase):
         # S2 in docs/arch-review/2026-10-08-tooling.md: the first failure stopped everything.
         self.installed("alpha")
         calls = []
+        self.record("beta", "b/two", B)
 
         def run(cmd, **_):
             calls.append(cmd[4])
-            return SimpleNamespace(returncode=1 if cmd[4] == "a/one" else 0)
+            return SimpleNamespace(returncode=1 if cmd[4].startswith("a/one") else 0)
 
         failed = sync(self.manifest, self.home, run, self.out.append, self.out.append)
-        self.assertEqual(calls, ["a/one", "b/two"])
+        self.assertEqual(calls, [f"a/one@{A}", f"b/two@{B}"])
         self.assertEqual(failed, ["install from a/one"])
         self.assertTrue((self.home.agent_dir("codex") / "alpha").is_symlink())
+
+    def record(self, name, source, commit):
+        """What the CLI writes to the lock file when it installs a skill."""
+        self.locked(name, source, commit=commit)
+        self.home.lock.parent.mkdir(parents=True, exist_ok=True)
+        self.home.lock.write_text(json.dumps({"skills": self.lock}))
+
+    def test_sync_fails_a_skill_the_cli_skipped_while_exiting_0(self):
+        # A pin moved past an upstream rename: the CLI installs the source's other skills and
+        # exits 0, and the renamed one stays at the old commit.
+        self.installed("alpha")
+        self.record("alpha", "a/one", B)
+
+        def run(cmd, **_):
+            if cmd[4] == f"b/two@{B}":
+                self.record("beta", "b/two", B)
+            return SimpleNamespace(returncode=0)
+
+        self.assertEqual(sync(self.manifest, self.home, run, self.out.append, self.out.append), [
+            "install alpha: a/one was installed at aaaaaaa, but this skill wasn't; is it still there under that name?"])
 
     def test_sync_records_an_npx_it_cannot_run(self):
         self.installed("alpha")
@@ -205,44 +247,6 @@ class ThirdPartyTest(unittest.TestCase):
             {"sources": [{"repo": "a/b", "why": None, "skills": [{"name": "x"}]}]}))
         [source] = load(repo).sources
         self.assertEqual((source.agents, source.why, source.skills[0].why), ((), "", ""))
-
-    def outdated(self, trees):
-        """`outdated` findings against `trees`: {repo: {folder: sha}}, or an exception to raise."""
-        self.home.lock.parent.mkdir(parents=True, exist_ok=True)
-        self.home.lock.write_text(json.dumps({"skills": self.lock}))
-        asked = []
-
-        def folders(repo):
-            asked.append(repo)
-            if isinstance(trees[repo], Exception):
-                raise trees[repo]
-            return trees[repo]
-
-        found = [str(f) for f in outdated(self.manifest, self.home, folders)]
-        return found, asked
-
-    def test_outdated_compares_the_installed_folder_hash_with_upstream(self):
-        self.lock = {
-            "alpha": {"source": "a/one", "skillPath": "skills/alpha/SKILL.md", "skillFolderHash": "old",
-                      "updatedAt": "2026-11-01T10:00:00Z"},
-            "beta": {"source": "b/two", "skillPath": "SKILL.md", "skillFolderHash": "root"},
-        }
-        found, asked = self.outdated({"a/one": {"": "x", "skills/alpha": "new"}, "b/two": {"": "root"}})
-        self.assertEqual(found, ["outdated  alpha (a/one changed it since the install of 2026-11-01; run the sync)"])
-        self.assertEqual(asked, ["a/one", "b/two"])
-
-    def test_outdated_reports_a_skill_gone_upstream_and_an_unreadable_source(self):
-        self.lock = {
-            "alpha": {"source": "a/one", "skillPath": "skills/alpha/SKILL.md", "skillFolderHash": "h"},
-            "beta": {"source": "b/two", "skillPath": "SKILL.md", "skillFolderHash": "h"},
-        }
-        found, _ = self.outdated({"a/one": {"": "x"}, "b/two": OSError("rate limited")})
-        self.assertEqual(found, ["outdated  alpha (a/one no longer has skills/alpha/)",
-                                 "unknown   beta (couldn't read b/two: rate limited)"])
-
-    def test_outdated_leaves_a_skill_from_another_source_to_check(self):
-        self.lock = {"alpha": {"source": "x/elsewhere", "skillPath": "SKILL.md", "skillFolderHash": "h"}}
-        self.assertEqual(self.outdated({}), ([], []))
 
     def test_listing(self):
         lines = third_party.listing(self.manifest)

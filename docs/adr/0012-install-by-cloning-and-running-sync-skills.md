@@ -18,3 +18,5 @@ Installing used to take two tools, depending on the machine. On the development 
 - A clone's agents run its working tree, so whatever branch is checked out is what they load. On a machine that only uses the skills, keep the checkout on `main`.
 - Each sync and each `--check` calls GitHub: one API call per curated source with `--outdated`, authenticated by `GH_TOKEN`, `GITHUB_TOKEN` or a `gh` login when there is one, else anonymous.
 - Curated skills are still unpinned. `--outdated` says a sync would change something, not what changed; read the upstream diff for that.
+
+> **Note (2026-12-22):** curated skills are pinned now. `--outdated` compares the pin with upstream, in two API calls per source, links the diff, and no longer fails `--check` on an upstream change ([ADR 0013](./0013-pin-curated-skills-and-the-skills-cli.md)).

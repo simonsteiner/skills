@@ -8,7 +8,7 @@ Domain terms are in `GLOSSARY.md`; decisions and their trade-offs are in `docs/a
 ```bash
 ./scripts/lint-skills.py  # check every skill against the authoring and listing rules (CI runs it)
 ./scripts/build-catalog.py  # rewrite the skill catalogs: README.md, skills/*/README.md, plugin.json, third-party/README.md
-./scripts/sync-skills.py --check  # what a sync would change: checkout, links, curated installs, upstream versions
+./scripts/sync-skills.py --check  # what a sync would change (checkout, links, curated installs), and what changed upstream since the pins
 uv run --locked --no-build python3 -m unittest discover -s tests -t .  # run every test
 uv run --locked --no-build python3 -m unittest tests.tooling.test_catalog  # run one test module
 uv run --locked --no-build python3 -m unittest tests.skill_scripts.test_post_review.PostReviewTest.test_summary_without_comments_posts  # run one test
@@ -35,6 +35,7 @@ npx changeset  # add a changeset for a user-visible change
 
 - **A curated skill records its `invocation` in `skills.json`.** `"user"` when its frontmatter sets `disable-model-invocation: true`, else `"model"`; lint requires it and `sync-third-party.py --check` compares it with the installed copy.
 - **Curated, never vendored.** A third-party skill is an entry in `third-party/skills.json`, installed by `scripts/sync-third-party.py`; it never goes in `skills/`, the catalog or `plugin.json` ([ADR 0002](docs/adr/0002-curate-third-party-skills-instead-of-vendoring.md)).
+- **Every source is pinned, and a pin moves only after its diff is read.** `commit` in `skills.json` is the full upstream SHA a sync installs, and `SKILLS_CLI` in `scripts/tooling/third_party.py` the CLI version; lint requires the SHA and a GitHub `owner/repo` ([ADR 0013](docs/adr/0013-pin-curated-skills-and-the-skills-cli.md)). Steps: `third-party/README.md`.
 - **A retired or declined curated skill moves to its source's `archived` list with the reason**, never out of `skills.json`.
 - **Usage numbers alone don't retire a curated skill; ask first.** Some load only in one kind of project: `cloudflare` and `wrangler` stay for Cloudflare Pages work through months with no loads (PR 91 reverted their archiving).
 
@@ -46,7 +47,7 @@ npx changeset  # add a changeset for a user-visible change
 
 ### Tooling and tests
 
-- **One executable per command at the top of `scripts/`, shared code in the `scripts/tooling/` package.** What counts as an owned skill lives only in `scripts/tooling/skill_inventory.py`, and everything about `third-party/skills.json` only in `scripts/tooling/third_party.py`.
+- **One executable per command at the top of `scripts/`, shared code in the `scripts/tooling/` package.** What counts as an owned skill lives only in `scripts/tooling/skill_inventory.py`, and everything about `third-party/skills.json` only in `scripts/tooling/third_party.py`, bar the comparison of its pins with GitHub in `upstream.py`.
 - **Tests live in `tests/`, never beside the code.** `tests/tooling/` for the package, `tests/skill_scripts/` for scripts bundled in skills, `tests/skills/` for checks on skill prose (rules a `SKILL.md` and its sibling files must keep).
 - **Use `uv run --locked --no-build`, not `pip`.** `pyproject.toml` and `uv.lock` pin `ruamel.yaml`, the tooling's one dependency.
 
