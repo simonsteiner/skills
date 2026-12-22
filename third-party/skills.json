@@ -11,13 +11,13 @@
           "name": "cloudflare",
           "path": "skills/cloudflare",
           "invocation": "model",
-          "why": "Umbrella platform skill: Workers, storage, AI, networking, security. Retrieval-first over live Cloudflare docs rather than pre-trained knowledge. Since the December 2026 pin it recommends the cf CLI for every project, including one without any Cloudflare configuration. Don't follow that in a Pages project deployed without a Wrangler file: `cf deploy` publishes a Worker without its functions/ folder and gives no warning (checked with cf 1.3.0)."
+          "why": "Umbrella platform skill: Workers, storage, AI, networking, security. Retrieval-first over live Cloudflare docs rather than pre-trained knowledge. Since the December 2026 pin it recommends the cf CLI for every project, including one without any Cloudflare configuration. Don't follow that in a Pages project deployed without a Wrangler file: `cf deploy` can publish a Worker without its functions/ folder, and gives no warning for an Astro site (dry run with cf 1.3.0)."
         },
         {
           "name": "wrangler",
           "path": "skills/wrangler",
           "invocation": "model",
-          "why": "Correct CLI syntax for deploys and resource management. Worth having loaded before any wrangler command. Since the December 2026 pin it also advises migrating existing Wrangler projects to Cloudflare's cf CLI with `cf migrate`, run only after approval. Decline that in a Cloudflare Pages project: cf doesn't support Pages, and `cf migrate` refuses one (checked with cf 1.3.0 in December 2026; cloudflare/cf#467). Needed for as long as any project is on Pages."
+          "why": "Correct CLI syntax for deploys and resource management. Worth having loaded before any wrangler command. Since the December 2026 pin it also advises migrating existing Wrangler projects to Cloudflare's cf CLI with `cf migrate`, run only after approval. Decline that in a Cloudflare Pages project: cf won't deploy those (cloudflare/cf#467), and `cf migrate` refuses one whose Wrangler file sets `pages_build_output_dir` (checked with cf 1.3.0). Keep this skill while any project is on Pages."
         },
         {
           "name": "workers-best-practices",
@@ -36,7 +36,7 @@
         {
           "name": "cf-cli",
           "path": "skills/cf-cli",
-          "why": "Considered in December 2026 and not curated: every Cloudflare project here is on Pages, which cf doesn't support, and the skill doesn't say so. It recommends cf for all projects and `cf migrate` for Wrangler ones. Curate it once a project runs on Workers with cf."
+          "why": "Never curated (considered in December 2026): every Cloudflare project here is on Pages, which cf can't deploy or migrate, and the skill doesn't say so. It recommends cf for all projects and `cf migrate` for Wrangler ones. Curate it once a project runs on Workers with cf."
         },
         {
           "name": "durable-objects",

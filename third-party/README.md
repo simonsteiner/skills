@@ -65,7 +65,7 @@ Cloudflare's own skills for the developer platform. Curated across every agent t
 <details>
 <summary>Archived (8)</summary>
 
-- **[cf-cli](https://github.com/cloudflare/skills/blob/HEAD/skills/cf-cli/SKILL.md)**: Considered in December 2026 and not curated: every Cloudflare project here is on Pages, which cf doesn't support, and the skill doesn't say so. It recommends cf for all projects and `cf migrate` for Wrangler ones. Curate it once a project runs on Workers with cf.
+- **[cf-cli](https://github.com/cloudflare/skills/blob/HEAD/skills/cf-cli/SKILL.md)**: Never curated (considered in December 2026): every Cloudflare project here is on Pages, which cf can't deploy or migrate, and the skill doesn't say so. It recommends cf for all projects and `cf migrate` for Wrangler ones. Curate it once a project runs on Workers with cf.
 - **[durable-objects](https://github.com/cloudflare/skills/blob/HEAD/skills/durable-objects/SKILL.md)**: Never invoked in chat history (Claude transcripts from 30 Aug, prompt history from May, Codex sessions Aug-Sep 2026). The umbrella cloudflare skill still covers the product and points to its docs.
 - **[agents-sdk](https://github.com/cloudflare/skills/blob/HEAD/skills/agents-sdk/SKILL.md)**: Never invoked in chat history (Claude transcripts from 30 Aug, prompt history from May, Codex sessions Aug-Sep 2026). The umbrella cloudflare skill still covers the product and points to its docs.
 - **[sandbox-stable](https://github.com/cloudflare/skills/blob/HEAD/skills/sandbox-stable/SKILL.md)**: Never invoked in chat history (Claude transcripts from 30 Aug, prompt history from May, Codex sessions Aug-Sep 2026). The umbrella cloudflare skill still covers the product and points to its docs.
