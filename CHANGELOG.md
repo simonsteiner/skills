@@ -1,5 +1,11 @@
 # simonsteiner-skills
 
+## 1.23.1
+
+### Patch Changes
+
+- [#115](https://github.com/simonsteiner/skills/pull/115) [`fc2c292`](https://github.com/simonsteiner/skills/commit/fc2c292f94c94613b77386bbd4da495ffbad8197) Thanks [@simonsteiner](https://github.com/simonsteiner)! - The notes on the curated `cloudflare` and `wrangler` skills in `third-party/skills.json` now say not to follow their advice to use the `cf` CLI in a Cloudflare Pages project: `cf` can't deploy or migrate one, and `cf deploy` can publish a Worker without the project's functions. `cf-cli` is recorded as considered and not curated.
+
 ## 1.23.0
 
 ### Minor Changes
