@@ -17,7 +17,7 @@
           "name": "wrangler",
           "path": "skills/wrangler",
           "invocation": "model",
-          "why": "Correct CLI syntax for deploys and resource management. Worth having loaded before any wrangler command. Since the December 2026 pin it points new projects to Cloudflare's cf CLI and suggests migrating existing ones, asking first."
+          "why": "Correct CLI syntax for deploys and resource management. Worth having loaded before any wrangler command. Since the December 2026 pin it also advises migrating existing Wrangler projects to Cloudflare's cf CLI with `cf migrate`, run only after approval. Cloudflare's migration docs don't mention Pages projects, so decline it there until that's checked."
         },
         {
           "name": "workers-best-practices",
@@ -79,7 +79,7 @@
           "name": "security-audit",
           "path": "skills/security-audit",
           "invocation": "model",
-          "why": "Whole-codebase security audit: one read-only reviewer per dozen files, a second check of every finding, then a cross-unit pass, merged into one report. That unit review is the default since the December 2026 pin: 50-65 agents for 50-80k lines before the extra passes by upstream's own figures, none started before you approve the count. The six-phase audit (hunters, verifiers, sandboxed reproduction, coverage ledger) now runs only when asked for by name or for something only it gives. No owned skill audits a whole repo; review-prs reviews a diff, but this skill's description now also claims the security review of one diff or PR, so name the one you want. Trialled on Claude Code in November 2026, before that change: loaded for 5 of 5 security prompts and 0 of 10 others, diff reviews included. Untested: triggering with the new description, the cost of a full audit here, and Codex. Its dependency check sends public package names and versions to osv.dev and the registries after asking; pass `--private` for internal packages, since it can't see a registry set only in ~/.npmrc. Needs Node 18+. Upstream reworks the workflow often, so read its diff before moving the pin."
+          "why": "Whole-codebase security audit: one read-only reviewer per dozen files, a second check of every finding, then a cross-unit pass, merged into one report. That unit review is the default since the December 2026 pin: 50-65 reviewers for 50-80k lines by upstream's own figures, and 101-142 agents in all for its four largest full audits, none started before you approve the count. The six-phase audit (hunters, verifiers, sandboxed reproduction, coverage ledger) now runs only when asked for by name or for something only it gives. No owned skill audits a whole repo; review-prs reviews a diff, but this skill's description now also claims the security review of one diff or PR, so name the one you want. Trialled on Claude Code in November 2026, before that change: loaded for 5 of 5 security prompts and 0 of 10 others, diff reviews included. Untested: triggering with the new description and the cost of a full audit here. On Codex a `workspace-write` session can't start the reviewers, and upstream allows `danger-full-access` only in a disposable container or VM. Its dependency check asks first, then sends public package names and versions to osv.dev and the registries and downloads the source of affected packages; pass `--private` for internal packages, since it can't see a registry set only in ~/.npmrc. Needs Node 18+. Upstream reworks the workflow often, so read its diff before moving the pin."
         }
       ],
       "archived": []
@@ -124,22 +124,22 @@
         },
         {
           "name": "audit-memory",
-          "path": "plugins/claude-code-tools/skills/audit-memory",
+          "path": "plugins/harness-tools/skills/audit-memory",
           "why": "Never curated: covers only Claude's memory store, and stale memories aren't a problem here yet."
         },
         {
           "name": "cc-cost-analysis",
-          "path": "plugins/claude-code-tools/skills/cc-cost-analysis",
+          "path": "plugins/harness-tools/skills/cc-cost-analysis",
           "why": "Never curated: team-wide spend from OpenTelemetry in Honeycomb; there's no such pipeline for one user."
         },
         {
           "name": "permissions-analyzer",
-          "path": "plugins/claude-code-tools/skills/permissions-analyzer",
+          "path": "plugins/harness-tools/skills/permissions-analyzer",
           "why": "Never curated: the built-in /fewer-permission-prompts covers it."
         },
         {
           "name": "tool-misses",
-          "path": "plugins/claude-code-tools/skills/tool-misses",
+          "path": "plugins/harness-tools/skills/tool-misses",
           "why": "Never curated: fixes missing tools with Homebrew on macOS, and runs its script through `${CLAUDE_PLUGIN_ROOT}`."
         }
       ]
@@ -165,7 +165,7 @@
           "name": "domain-modeling",
           "path": "skills/engineering/domain-modeling",
           "invocation": "model",
-          "why": "Maintains ubiquitous language (GLOSSARY.md) and ADRs. Called by arch-review when a term or a load-bearing decision comes up. Since the December 2026 pin it replaces a changed ADR and deletes the old one; a repo that keeps superseded ADRs, like this one, has to say so in its AGENTS.md."
+          "why": "Maintains ubiquitous language (GLOSSARY.md) and ADRs. Called by arch-review when a term or a load-bearing decision comes up. Since the December 2026 pin it replaces a changed ADR and deletes the old one, and deletes any ADR that isn't hard to reverse, surprising and a real trade-off; a repo that keeps its ADRs, like this one, has to say so in its AGENTS.md."
         },
         {
           "name": "grilling",
