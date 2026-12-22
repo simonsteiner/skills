@@ -165,7 +165,7 @@
           "name": "domain-modeling",
           "path": "skills/engineering/domain-modeling",
           "invocation": "model",
-          "why": "Maintains ubiquitous language (GLOSSARY.md) and ADRs. Called by arch-review when a term or a load-bearing decision comes up. Since the December 2026 pin it replaces a changed ADR and deletes the old one, and deletes any ADR that isn't hard to reverse, surprising and a real trade-off; a repo that keeps its ADRs, like this one, has to say so in its AGENTS.md."
+          "why": "Maintains ubiquitous language (GLOSSARY.md) and ADRs. Called by arch-review when a term or a load-bearing decision comes up. Since the December 2026 pin it replaces a changed ADR and deletes the old one, and deletes any ADR that isn't hard to reverse, surprising and a real trade-off; this repo does the first, and only proposes the second (docs/adr/README.md). A repo that keeps its ADRs has to say so in its AGENTS.md."
         },
         {
           "name": "grilling",
