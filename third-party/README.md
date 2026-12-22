@@ -77,11 +77,11 @@ Cloudflare's own skills for the developer platform. Curated across every agent t
 
 ### [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill)
 
-Cloudflare's single-skill repo for security audits, the starting point of their vulnerability-discovery harness. Separate from cloudflare/skills. Its security bar (boundary and result, severity anchors) is also adapted into review-prs' Security lens, since diff reviews never load this skill.
+Cloudflare's single-skill repo for security audits, the starting point of their vulnerability-discovery harness. Separate from cloudflare/skills. Its security bar (boundary and result, severity anchors) is also adapted into review-prs' Security lens, because review-prs reviews diffs without loading this skill.
 
 #### Model-invoked
 
-- **[security-audit](https://github.com/cloudflare/security-audit-skill/blob/HEAD/skills/security-audit/SKILL.md)**: Whole-codebase security audit: recon, parallel hunters, fresh verifiers that try to disprove each candidate, schema-checked findings.json and a report.
+- **[security-audit](https://github.com/cloudflare/security-audit-skill/blob/HEAD/skills/security-audit/SKILL.md)**: Whole-codebase security audit: one read-only reviewer per dozen files, a second check of every finding, then a cross-unit pass, merged into one report.
 
 ### [intercom/2x-skills](https://github.com/intercom/2x-skills)
 
