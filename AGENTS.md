@@ -8,7 +8,7 @@ Domain terms are in `GLOSSARY.md`; decisions and their trade-offs are in `docs/a
 ```bash
 ./scripts/lint-skills.py  # check every skill against the authoring and listing rules (CI runs it)
 ./scripts/build-catalog.py  # rewrite the skill catalogs: README.md, skills/*/README.md, plugin.json, third-party/README.md
-./scripts/sync-skills.py --check  # what a sync would change: checkout, links, curated installs, upstream versions
+./scripts/sync-skills.py --check  # what a sync would change (checkout, links, curated installs), and what changed upstream since the pins
 uv run --locked --no-build python3 -m unittest discover -s tests -t .  # run every test
 uv run --locked --no-build python3 -m unittest tests.tooling.test_catalog  # run one test module
 uv run --locked --no-build python3 -m unittest tests.skill_scripts.test_post_review.PostReviewTest.test_summary_without_comments_posts  # run one test

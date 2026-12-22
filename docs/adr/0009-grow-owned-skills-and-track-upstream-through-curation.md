@@ -19,3 +19,5 @@ ADR 0001 pared the fork down to one owned skill, `conventional-commit`, and cut 
 - ADR 0001's structure stays: the bucket taxonomy, the hard fork, the fresh changelog.
 - Its consequence "upgrades from upstream are manual" now holds only for owned skills adapted from upstream. Curated skills upgrade on every sync, unpinned.
 - An owned skill and a curated one must never share a name; `scripts/tooling/skill_inventory.py` fails the lint when they do.
+
+> **Note (2026-12-22):** curated skills are no longer unpinned or installed at upstream's latest: each source is pinned to a commit ([ADR 0013](./0013-pin-curated-skills-and-the-skills-cli.md)).
