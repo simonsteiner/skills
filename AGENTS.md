@@ -35,6 +35,7 @@ npx changeset  # add a changeset for a user-visible change
 
 - **A curated skill records its `invocation` in `skills.json`.** `"user"` when its frontmatter sets `disable-model-invocation: true`, else `"model"`; lint requires it and `sync-third-party.py --check` compares it with the installed copy.
 - **Curated, never vendored.** A third-party skill is an entry in `third-party/skills.json`, installed by `scripts/sync-third-party.py`; it never goes in `skills/`, the catalog or `plugin.json` ([ADR 0002](docs/adr/0002-curate-third-party-skills-instead-of-vendoring.md)).
+- **Every source is pinned, and a pin moves only after its diff is read.** `commit` in `skills.json` is the full upstream SHA a sync installs, and `SKILLS_CLI` in `scripts/tooling/third_party.py` the CLI version; lint requires the SHA and a GitHub `owner/repo` ([ADR 0013](docs/adr/0013-pin-curated-skills-and-the-skills-cli.md)). Steps: `third-party/README.md`.
 - **A retired or declined curated skill moves to its source's `archived` list with the reason**, never out of `skills.json`.
 - **Usage numbers alone don't retire a curated skill; ask first.** Some load only in one kind of project: `cloudflare` and `wrangler` stay for Cloudflare Pages work through months with no loads (PR 91 reverted their archiving).
 

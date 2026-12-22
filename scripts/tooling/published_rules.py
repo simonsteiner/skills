@@ -6,6 +6,7 @@
 - README.md links no unpublished skill (personal/, in-progress/, deprecated/), anywhere
 - every curated and archived skill in third-party/skills.json, and every source, says why,
   and every curated skill records its invocation: "model" or "user"
+- every source there is a GitHub repo, and one with curated skills pins a full commit SHA
 
 lint-skills.py runs check(); tests/tooling/test_published_rules.py tests it.
 """
@@ -47,10 +48,12 @@ def check(repo, skills):
 
 
 def check_manifest(repo):
-    """Every source and curated skill in third-party/skills.json says why it's there."""
-    problems = []
+    """Every source and curated skill in third-party/skills.json says why it's there, and is pinned."""
     manifest = third_party.load(repo)
-    for source in manifest.sources if manifest else []:
+    if not manifest:
+        return []
+    problems = [f"third-party/skills.json: {p}" for p in third_party.pin_problems(manifest)]
+    for source in manifest.sources:
         if not source.why.strip():
             problems.append(f"third-party/skills.json: source {source.repo} doesn't say why")
         if source.skills and not source.agents:

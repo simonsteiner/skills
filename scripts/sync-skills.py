@@ -11,11 +11,13 @@ A sync runs, in order:
    other branch it only says how far behind it is, so a feature branch being developed is
    never moved.
 2. scripts/link-skills.py: link the owned skills from this checkout into the agents.
-3. scripts/sync-third-party.py: install the curated skills from upstream, at latest.
+3. scripts/sync-third-party.py: install the curated skills from upstream, at the commits
+   third-party/skills.json pins.
 
 --check fetches but changes nothing: how far the checkout is behind, link-skills.py
 --check, sync-third-party.py --check, and sync-third-party.py --outdated (whether upstream
-changed a curated skill since it was installed).
+changed a curated skill since its pin). The last one never fails the check: a sync installs
+the pin whatever upstream has done since.
 
 Needs git, Python 3.10+ and Node's npx (for the skills.sh CLI). Run it from a plain
 terminal, not inside an agent session (the CLI would install curated skills to that agent
@@ -99,11 +101,13 @@ def main(argv):
                       {**os.environ, PULLED: str(status)})
     steps = [("owned skills", lambda: run("link-skills.py", *argv)),
              ("third-party skills", lambda: run("sync-third-party.py", *argv))]
-    if check:
-        steps.append(("third-party versions", lambda: run("sync-third-party.py", "--outdated")))
     for title, step in steps:
         print(f"==> {title}", flush=True)
         status |= step()
+        print(flush=True)
+    if check:
+        print("==> third-party updates", flush=True)
+        run("sync-third-party.py", "--outdated")  # not something a sync changes, so not in the status
         print(flush=True)
     return status
 

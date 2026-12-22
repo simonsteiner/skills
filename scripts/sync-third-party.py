@@ -6,18 +6,17 @@ manifest records which upstream skills are worth having and why; this script han
 list to the skills.sh CLI, which fetches them from their own repos into the global store
 (~/.agents/skills) and wires them into each agent's skill dir.
 
-    scripts/sync-third-party.py          install everything in the manifest, at latest
+    scripts/sync-third-party.py          install everything in the manifest, at its pinned commit
     scripts/sync-third-party.py --check     compare the manifest against what's installed
-    scripts/sync-third-party.py --outdated  list installed skills that changed upstream since
+    scripts/sync-third-party.py --outdated  list curated skills that changed upstream since their pin
     scripts/sync-third-party.py --list      print the curated list and the reason for each
 
-`skills add` re-fetches a skill that's already installed, so a plain sync IS the upgrade
-path, so there is no separate update step to remember. What that also means: **there is no
-version pinning.** Every sync moves each skill to whatever is on its upstream default
-branch today. If you ever need a reproducible pinned version, curation is the wrong tool
-and you'd have to vendor the skill instead. --outdated says whether a sync would change
-anything: it compares the folder hash the lock file recorded at install with the folder
-on the upstream default branch today (one GitHub API call per source).
+**Every source is pinned**: its `commit` in the manifest is the upstream commit its skills
+are installed at, and the CLI itself runs at the version in third_party.SKILLS_CLI. So a
+sync never brings in anything newer than the pins, and refuses to run on a source without a
+pin (docs/adr/0013). --outdated lists the skills whose folder upstream has changed since
+the pin, with a link to the diff (two GitHub API calls per source). To update one, read
+that diff, move the source's `commit`, and sync.
 
 Run this from a plain terminal, not from inside a coding-agent session. The CLI detects
 the agent it's running under and installs non-interactively to that agent alone, so a
@@ -39,13 +38,13 @@ from tooling.skill_inventory import inventory
 USAGE = """\
 Usage: scripts/sync-third-party.py [--check | --outdated | --list]
 
-  (no args)  install every skill in third-party/skills.json, at latest, then link
-             universal agents; a failing source doesn't stop the rest
+  (no args)  install every skill in third-party/skills.json at its source's pinned
+             commit, then link universal agents; a failing source doesn't stop the rest
   --check    compare the manifest against what's actually installed; exits 1 on
-             missing, conflict, archived and drift, and only reports uncurated,
-             unmanaged and note
-  --outdated list the installed curated skills whose folder changed upstream since
-             they were installed; exits 1 when any did or a source couldn't be read
+             missing, conflict, pin, archived, drift and invocation, and only
+             reports uncurated, unmanaged and note
+  --outdated list the curated skills whose folder changed upstream since the pinned
+             commit; exits 1 when any did or a source couldn't be read
              (authenticated by GH_TOKEN, GITHUB_TOKEN or a gh login, else anonymous)
   --list     print the curated list and the reason for each skill"""
 
@@ -78,6 +77,11 @@ def main(argv):
               "of third-party/skills.json", file=sys.stderr)
         return 1
 
+    unpinned = third_party.pin_problems(manifest)
+    if unpinned and mode != "list":
+        print("\n".join(f"error: third-party/skills.json: {p}" for p in unpinned), file=sys.stderr)
+        return 1
+
     if mode == "list":
         print("\n".join(third_party.listing(manifest)))
         return 0
@@ -85,7 +89,7 @@ def main(argv):
     if mode == "check":
         return check(manifest, home, [s.name for s in inv.skills])
     if mode == "outdated":
-        return outdated(manifest, home)
+        return outdated(manifest)
     return sync(manifest, home)
 
 
@@ -101,17 +105,13 @@ def check(manifest, home, owned):
     return 1 if any(f.fails for f in findings) else 0
 
 
-def outdated(manifest, home):
-    """Report the curated skills a sync would change; 1 when any would, or couldn't be checked."""
-    if not home.lock.exists():
-        print(f"error: no skills.sh lock file at {home.lock}; nothing installed yet. Run without --outdated.",
-              file=sys.stderr)
-        return 1
-    findings = third_party.outdated(manifest, home)
+def outdated(manifest):
+    """Report the curated skills that changed upstream since their pin; 1 when any did, or couldn't be checked."""
+    findings = third_party.outdated(manifest)
     for f in findings:
         print(f)
     if not findings:
-        print("ok        every installed curated skill matches its upstream default branch")
+        print("ok        every curated skill is pinned at what its upstream default branch has")
     return 1 if findings else 0
 
 

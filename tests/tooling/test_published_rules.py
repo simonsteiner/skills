@@ -12,6 +12,8 @@ from tooling import catalog
 from tooling.published_rules import check
 from tooling.skill_inventory import inventory
 
+SHA = "0123456789abcdef0123456789abcdef01234567"
+
 README = f"""# Skills
 
 {catalog.START}
@@ -33,7 +35,7 @@ class PublishedRulesTest(unittest.TestCase):
         self.write("README.md", README)
         self.write(".claude-plugin/plugin.json", json.dumps({"skills": []}))
         self.write("third-party/skills.json", json.dumps({"agents": ["claude-code"], "sources": [
-            {"repo": "o/r", "why": "w", "skills": [{"name": "c", "why": "w", "invocation": "model"}],
+            {"repo": "o/r", "commit": SHA, "why": "w", "skills": [{"name": "c", "why": "w", "invocation": "model"}],
              "archived": [{"name": "a", "why": "w"}]}]}))
         self.write("third-party/README.md", f"# Third-party skills\n\n{catalog.START}\n{catalog.END}\n")
         self.build()
@@ -119,7 +121,7 @@ class PublishedRulesTest(unittest.TestCase):
         self.assertEqual(self.problems(), ["third-party/skills.json: archived entry a from o/r doesn't say why"])
 
     def test_every_reason_must_be_text(self):
-        manifest = {"agents": ["x"], "sources": [{"repo": "o/r", "why": None,
+        manifest = {"agents": ["x"], "sources": [{"repo": "o/r", "commit": SHA, "why": None,
                                                "skills": [{"name": "c", "why": "", "invocation": "user"}],
                                                "archived": [{"name": "a"}]}]}
         self.write("third-party/skills.json", json.dumps(manifest))
@@ -133,10 +135,35 @@ class PublishedRulesTest(unittest.TestCase):
     def test_a_curated_skill_records_its_invocation(self):
         for bad in ('"invocation": "auto"', '"invocation": null', '"note": "none"'):
             self.write("third-party/skills.json", json.dumps({"agents": ["x"], "sources": [
-                {"repo": "o/r", "why": "w", "skills": [{"name": "c", "why": "w"}]}]}).replace('"why": "w"}]', f'"why": "w", {bad}}}]'))
+                {"repo": "o/r", "commit": SHA, "why": "w", "skills": [{"name": "c", "why": "w"}]}]}).replace('"why": "w"}]', f'"why": "w", {bad}}}]'))
             self.build()
             self.assertEqual(self.problems(), [
                 'third-party/skills.json: skills entry c from o/r needs "invocation": "model" or "user"'], bad)
+
+    def test_a_source_with_curated_skills_pins_a_full_commit(self):
+        for bad in ('"main"', '"v1.2.3"', f'"{SHA[:7]}"', f'"{SHA.upper()}"', f'"{SHA}\\n"', "null"):
+            with self.subTest(bad):
+                self.edit("third-party/skills.json", f'"commit": "{SHA}"', f'"commit": {bad}')
+                self.assertEqual(self.problems(), [
+                    ('third-party/skills.json: source o/r needs "commit": '
+                    "the full 40-character SHA its skills are installed at")])
+                self.edit("third-party/skills.json", f'"commit": {bad}', f'"commit": "{SHA}"')
+
+    def test_a_source_with_nothing_curated_needs_no_commit(self):
+        self.write("third-party/skills.json", json.dumps({"agents": ["x"], "sources": [
+            {"repo": "o/r", "why": "w", "skills": [], "archived": [{"name": "a", "why": "w"}]}]}))
+        self.build()
+        self.assertEqual(self.problems(), [])
+
+    def test_a_source_is_a_github_repo(self):
+        for bad in ("evil.surge.sh", "https://evil.surge.sh", "evil.surge.sh/skills", "https://github.com/o/r",
+                    "o/r@main", "o/r#main", "./local", "git@github.com:o/r.git"):
+            with self.subTest(bad):
+                self.edit("third-party/skills.json", '"repo": "o/r"', f'"repo": "{bad}"')
+                self.build()
+                self.assertEqual(self.problems(), [
+                    f'third-party/skills.json: source {bad} must be a GitHub repo written "owner/repo"'])
+                self.edit("third-party/skills.json", f'"repo": "{bad}"', '"repo": "o/r"')
 
     def test_a_source_needs_agents(self):
         self.edit("third-party/skills.json", '"agents": ["claude-code"]', '"agents": []')

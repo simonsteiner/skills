@@ -5,13 +5,20 @@ Skills written by other people that I use but don't own. Nothing here is forked,
 From the repo root:
 
 ```bash
-./scripts/sync-third-party.py          # install everything below, at latest
+./scripts/sync-third-party.py          # install everything below, at the pinned commits
 ./scripts/sync-third-party.py --check  # compare the manifest against what's installed
-./scripts/sync-third-party.py --outdated  # list installed skills whose upstream folder changed since
+./scripts/sync-third-party.py --outdated  # list skills whose upstream folder changed since the pin
 ./scripts/sync-third-party.py --list   # print the list with the reason for each
 ```
 
-Re-running the sync re-fetches each skill, so **sync is also the upgrade command**. The flip side: there is no version pinning; every sync moves each skill to whatever is on its upstream default branch that day. Read the diff upstream before syncing if that matters.
+**Every source is pinned**: its `commit` in `skills.json` is the upstream commit its skills are installed at, and the skills.sh CLI runs at a fixed version, `SKILLS_CLI` in [`third_party.py`](../scripts/tooling/third_party.py). A sync never installs anything newer ([ADR 0013](../docs/adr/0013-pin-curated-skills-and-the-skills-cli.md)). To update a source:
+
+1. Run `--outdated`. It lists the skills whose folder changed since the pin, with a link to the diff.
+2. Read the diff of those folders. Look hardest at new scripts, commands the skill tells the agent to run, and anything it downloads. One pin covers every skill in the source.
+3. Set the source's `commit` to the full SHA you read up to, not to whatever is latest by then, and commit it.
+4. Run the sync, then restart your agents.
+
+Raise `SKILLS_CLI` the same way, to a release that is at least a few days old.
 
 A source that fails to install doesn't stop the rest: the sync carries on, links what's installed, then lists what failed and exits 1.
 
@@ -21,11 +28,12 @@ A source can override the top-level `agents` list: `cloudflare/skills` is curate
 
 The skills.sh CLI treats Codex, GitHub Copilot, Gemini CLI and Antigravity as "universal" agents: a global install writes only the store, `~/.agents/skills`, and never their own directories. So the sync links each curated skill into `~/.codex/skills`, `~/.copilot/skills`, `~/.gemini/skills` and `~/.gemini/config/skills` itself, for the agents its source lists. A real directory already sitting there is a stale copy from another channel; the sync refuses to replace it, and `--check` says so.
 
-What `--check` reports. The first four rows mean the installs disagree with the manifest and make it exit 1; the rest only report, since another channel's install may be deliberate:
+What `--check` reports. The first five rows mean the installs disagree with the manifest and make it exit 1; the rest only report, since another channel's install may be deliberate:
 
 | | |
 |---|---|
 | `missing` / `conflict` | curated but not installed, or installed from a different repo than the manifest names |
+| `pin` | installed at another commit than the one `skills.json` pins, or with no commit on record; run the sync |
 | `drift` | an agent missed an update: its directory holds an older copy than the store, a universal agent is missing its link, or holds a stale copy instead of a link (move it aside, then sync) |
 | `archived` | a skill the manifest has retired is still installed |
 | `invocation` | the installed copy is user-invoked where `skills.json` says model-invoked, or the reverse: upstream flipped it, so update the entry's `invocation` and rebuild the catalog |
@@ -35,7 +43,7 @@ What `--check` reports. The first four rows mean the installs disagree with the 
 
 Curated skills are installed globally (`~/.agents/skills`), the same store the skills this repo owns land in, so a curated skill's name must never collide with one under [`skills/`](../skills/). The sync script refuses to run if it does.
 
-To add one: find it (`npx skills find`), try it without installing (`npx skills use <owner/repo>@<skill>`), then add an entry to `skills.json` with a real reason and its `invocation` (`"user"` if its frontmatter sets `disable-model-invocation: true`, else `"model"`), and run `scripts/build-catalog.py`; the reason's first sentence becomes the line below.
+To add one: find it (`npx skills find`), try it without installing (`npx skills use <owner/repo>@<skill>`), read what it tells the agent to run, then add an entry to `skills.json` with a real reason, its source's `commit` (the full SHA you read) and its `invocation` (`"user"` if its frontmatter sets `disable-model-invocation: true`, else `"model"`), and run `scripts/build-catalog.py`; the reason's first sentence becomes the line below.
 
 ## Curated skills
 
@@ -123,7 +131,7 @@ The repo this one forked from. These are the skills worth tracking upstream rath
 - **[prototype](https://github.com/mattpocock/skills/blob/HEAD/skills/engineering/prototype/SKILL.md)**: Never invoked in chat history (Claude transcripts from 30 Aug, prompt history from May, Codex sessions Aug-Sep 2026).
 - **[triage](https://github.com/mattpocock/skills/blob/HEAD/skills/engineering/triage/SKILL.md)**: Never curated: it reads issue-tracker label mappings from /setup-matt-pocock-skills, which ADR 0001 removed along with the rest of that ecosystem. review-prs and address-review-findings cover the PR side.
 - **[teach](https://github.com/mattpocock/skills/blob/HEAD/skills/productivity/teach/SKILL.md)**: Never curated: it builds a learning workspace (lessons, records, references) in the current directory, which is outside the coding workflow these skills serve.
-- **[writing-fragments](https://github.com/mattpocock/skills/blob/HEAD/skills/in-progress/writing-fragments/SKILL.md)**: Never curated: still an in-progress/ draft upstream, so an unpinned sync can reshape it, and long-form article writing isn't part of the workflow. Same for writing-shape and writing-beats.
+- **[writing-fragments](https://github.com/mattpocock/skills/blob/HEAD/skills/in-progress/writing-fragments/SKILL.md)**: Never curated: still an in-progress/ draft upstream, so any update can reshape it, and long-form article writing isn't part of the workflow. Same for writing-shape and writing-beats.
 - **[writing-shape](https://github.com/mattpocock/skills/blob/HEAD/skills/in-progress/writing-shape/SKILL.md)**: Never curated; see writing-fragments.
 - **[writing-beats](https://github.com/mattpocock/skills/blob/HEAD/skills/in-progress/writing-beats/SKILL.md)**: Never curated; see writing-fragments.
 - **[handoff](https://github.com/mattpocock/skills/blob/HEAD/skills/productivity/handoff/SKILL.md)**: Never used in Claude Code; archived in November 2026.
@@ -188,7 +196,7 @@ Paul Bakaus's design toolkit, built on frontend-design. Nothing curated; archive
 
 ### [caldoai/skills](https://github.com/caldoai/skills)
 
-Two skills on agent-friendly codebases. Only prune-tests is curated; untangle-codebase's lens was adapted into the owned arch-review. The repo was a day old when curated (one commit, 17 November 2026) and syncs are unpinned, so read its diff before syncing.
+Two skills on agent-friendly codebases. Only prune-tests is curated; untangle-codebase's lens was adapted into the owned arch-review. The repo was a day old when curated (one commit, 17 November 2026), so read its diff closely before moving the pin.
 
 #### Model-invoked
 
@@ -203,7 +211,7 @@ Two skills on agent-friendly codebases. Only prune-tests is curated; untangle-co
 
 ### [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance)
 
-Chrome's guides to current web platform practice (HTML, CSS, client-side JS, forms, accessibility, performance, WebMCP), retrieved on demand by an npx CLI. Platform APIs move faster than training data, and the owned frontend-craft makes design choices rather than tracking APIs, so the two sit side by side the way web-perf does. Each lookup runs `npx -y modern-web-guidance@latest`, an unpinned npm package; it only reads and prints guides.
+Chrome's guides to current web platform practice (HTML, CSS, client-side JS, forms, accessibility, performance, WebMCP), retrieved on demand by an npx CLI. Platform APIs move faster than training data, and the owned frontend-craft makes design choices rather than tracking APIs, so the two sit side by side the way web-perf does. Each lookup runs `npx -y modern-web-guidance@latest`, an unpinned npm package that the source's `commit` doesn't cover; it only reads and prints guides.
 
 #### Model-invoked
 

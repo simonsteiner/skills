@@ -11,7 +11,7 @@ npm install               # changesets, rumdl, and the lefthook git hooks
 
 ## The one-stop sync
 
-`./scripts/sync-skills.py` runs three steps: it fetches `origin` and fast-forwards the checkout when the default branch is checked out, and reruns the updated copy of itself if that pulled anything (on any other branch it only says how far behind it is); then it runs `link-skills.py` and `sync-third-party.py`. `--check` changes nothing and reports all of it, plus `sync-third-party.py --outdated`: which installed curated skills changed upstream since they were installed. That check compares the folder hash the skills.sh lock file recorded at install with the folder on the upstream default branch, one GitHub API call per source, authenticated with `GH_TOKEN`, `GITHUB_TOKEN` or your `gh` login when there is one, else anonymous (60 calls an hour). Curated skills aren't pinned, so a sync always moves them to upstream's latest.
+`./scripts/sync-skills.py` runs three steps: it fetches `origin` and fast-forwards the checkout when the default branch is checked out, and reruns the updated copy of itself if that pulled anything (on any other branch it only says how far behind it is); then it runs `link-skills.py` and `sync-third-party.py`. `--check` changes nothing and reports all of it, plus `sync-third-party.py --outdated`: which curated skills changed upstream since the commit `third-party/skills.json` pins. That check compares each skill's folder at the pinned commit with the one on the upstream default branch, two GitHub API calls per source, authenticated with `GH_TOKEN`, `GITHUB_TOKEN` or your `gh` login when there is one, else anonymous (60 calls an hour). A sync installs the pinned commit, so upstream changes are listed but don't fail `--check`; [third-party/README.md](../third-party/README.md) says how to review one and move the pin.
 
 ## Links
 
@@ -31,7 +31,7 @@ The links point at this checkout's working tree, so whatever branch is checked o
 | An existing skill's body, references or scripts (edited here, or pulled) | Nothing; the next invocation reads the new files |
 | An existing skill's `name` or `description` | Restart your agents; they read the skill list at startup |
 | A skill added, moved, renamed or removed (here, or in a pull) | Sync, then restart |
-| `third-party/skills.json`, or an upstream curated skill you want to pick up | Sync (or just `sync-third-party.py`), then restart |
+| `third-party/skills.json`, a moved pin included | Sync (or just `sync-third-party.py`), then restart |
 
 `sync-skills.py --check` reports whether anything is missing or stale, so when in doubt, run that. T3 Code caches each provider's skill list for its picker, so a new skill can stay missing there until T3 refreshes that list, even after you restart the agent.
 

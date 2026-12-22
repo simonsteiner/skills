@@ -11,7 +11,6 @@ scripts/sync-third-party.py is the command line; see its docstring for the modes
 
 import json
 import os
-import posixpath
 import re
 import subprocess
 import sys
@@ -21,6 +20,16 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 SKILL_FILE = "SKILL.md"
+
+# The skills.sh CLI every install runs, at an exact version: `@latest` would run whatever
+# was published last, unreviewed. Raise it by hand, to a release a few days old.
+SKILLS_CLI = "skills@1.11.0"
+
+# A source is a GitHub repo, "owner/repo". The CLI also installs from any website that
+# publishes a skill index; an owner has no dot or colon, so no host or URL matches.
+GITHUB_REPO = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*/[\w.-]+", re.ASCII)
+# A full commit SHA. A branch, a tag or a short SHA can come to mean something else.
+COMMIT = re.compile(r"[0-9a-f]{40}")
 
 
 def _stdout(msg):
@@ -52,7 +61,7 @@ UNIVERSAL = ("codex", "github-copilot", "gemini-cli", "antigravity")
 
 # Findings that mean the home directory disagrees with the manifest. The rest report
 # installs from other channels, which may be deliberate.
-FAILING = {"missing", "conflict", "archived", "drift", "invocation"}
+FAILING = {"missing", "conflict", "pin", "archived", "drift", "invocation"}
 
 # A curated skill's `invocation` in skills.json: who can start it (GLOSSARY.md).
 INVOCATIONS = ("model", "user")
@@ -70,6 +79,7 @@ class Curated:
     why: str
     path: str = ""  # the skill's folder in its repo
     invocation: str = ""  # "model" or "user", as skills.json records it; "" when it doesn't
+    commit: str = ""  # its source's pinned commit
 
 
 @dataclass(frozen=True)
@@ -79,6 +89,7 @@ class Source:
     agents: tuple
     skills: tuple  # Curated
     archived: tuple  # Curated, retired: kept with the reason, no longer installed
+    commit: str = ""  # the upstream commit its skills are installed at
 
 
 @dataclass(frozen=True)
@@ -110,12 +121,28 @@ def load(repo=REPO):
         # Empty when neither the source nor the manifest names agents; lint and the sync refuse it.
         agents = tuple(s.get("agents", data.get("agents", ())))
 
-        def entries(kind, s=s, agents=agents):
-            return tuple(Curated(k["name"], s["repo"], agents, text(k.get("why")), text(k.get("path")),
-                                 text(k.get("invocation"))) for k in s.get(kind, []))
+        commit = text(s.get("commit"))
 
-        sources.append(Source(s["repo"], text(s.get("why")), agents, entries("skills"), entries("archived")))
+        def entries(kind, s=s, agents=agents, commit=commit):
+            return tuple(Curated(k["name"], s["repo"], agents, text(k.get("why")), text(k.get("path")),
+                                 text(k.get("invocation")), commit) for k in s.get(kind, []))
+
+        sources.append(Source(s["repo"], text(s.get("why")), agents, entries("skills"), entries("archived"), commit))
     return Manifest(tuple(sources))
+
+
+def pin_problems(manifest):
+    """Every source that isn't a GitHub repo, or has something curated and no pinned commit.
+
+    The lint reports these and the sync refuses to run on them.
+    """
+    problems = []
+    for s in manifest.sources:
+        if not GITHUB_REPO.fullmatch(s.repo):
+            problems.append(f'source {s.repo} must be a GitHub repo written "owner/repo"')
+        if s.skills and not COMMIT.fullmatch(s.commit):
+            problems.append(f'source {s.repo} needs "commit": the full 40-character SHA its skills are installed at')
+    return problems
 
 
 @dataclass(frozen=True)
@@ -158,13 +185,14 @@ def install_commands(manifest):
 
     A source with nothing curated is skipped: with no --skill flag the CLI would install
     every skill in the repo. One --skill / --agent flag per value; the CLI reads a
-    comma-separated list as a single name.
+    comma-separated list as a single name. Each source is installed at its pinned commit,
+    which the CLI records in its lock file.
     """
     commands = []
     for s in manifest.sources:
         if not s.skills:
             continue
-        cmd = ["npx", "--yes", "skills@latest", "add", s.repo, "--global", "--yes"]
+        cmd = ["npx", "--yes", SKILLS_CLI, "add", f"{s.repo}@{s.commit}", "--global", "--yes"]
         for k in s.skills:
             cmd += ["--skill", k.name]
         for agent in s.agents:
@@ -246,14 +274,19 @@ def check(manifest, home, owned):
 
 
 def _install_findings(manifest, lock):
-    """Each curated skill: ok, missing from the lock file, or installed from another source."""
+    """Each curated skill: ok, missing from the lock file, or installed from another source
+    or at another commit than the one pinned."""
     found = []
     for k in manifest.curated:
-        installed = lock.get(k.name, {}).get("source")
+        entry = lock.get(k.name, {})
+        installed = entry.get("source")
         if not installed:
             found.append(Finding("missing", k.name, f"(from {k.repo})"))
         elif installed != k.repo:
             found.append(Finding("conflict", k.name, f"installed from {installed}, manifest says {k.repo}"))
+        elif entry.get("commit") != k.commit:
+            at = f"installed at {entry['commit'][:7]}" if entry.get("commit") else "installed without a pinned commit"
+            found.append(Finding("pin", k.name, f"{at}, manifest pins {k.commit[:7]}; run the sync"))
         else:
             found.append(Finding("ok", k.name))
     return found
@@ -370,15 +403,17 @@ def _invocation_findings(manifest, home):
     return found
 
 
-def github_folders(repo):
-    """{folder path: git tree SHA} for every folder on `repo`'s default branch ("" is the root).
+def github_folders(repo, commit="HEAD"):
+    """{folder path: git tree SHA} for every folder in `repo` at `commit` ("" is the root).
+
+    HEAD is the tip of the default branch.
 
     One GitHub API call; a token lifts the anonymous rate limit of 60 calls an hour:
     GH_TOKEN or GITHUB_TOKEN when set, else the gh CLI's login when there is one. Raises OSError when GitHub can't be reached, ValueError when the
     answer isn't a complete tree.
     """
     request = urllib.request.Request(
-        f"https://api.github.com/repos/{repo}/git/trees/HEAD?recursive=1",
+        f"https://api.github.com/repos/{repo}/git/trees/{commit}?recursive=1",
         headers={"Accept": "application/vnd.github+json", "User-Agent": "skills-sync-third-party"},
     )
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or _gh_token()
@@ -391,37 +426,32 @@ def github_folders(repo):
     return {"": data["sha"]} | {e["path"]: e["sha"] for e in data["tree"] if e.get("type") == "tree"}
 
 
-def outdated(manifest, home, folders=github_folders):
-    """Curated skills whose folder upstream has changed since they were installed.
+def outdated(manifest, folders=github_folders):
+    """Curated skills whose folder upstream has changed since the commit pinned for them.
 
-    The skills.sh lock file records each install's `skillFolderHash`, the git tree SHA of
-    the skill's folder at the commit it installed, so comparing it with the folder's SHA on
-    the default branch today says whether a sync would change anything. Skills that aren't
-    installed from their curated source are left to check(). Findings: `outdated` (changed
-    or gone upstream) and `unknown` (the source couldn't be read).
+    Compares each folder's git tree SHA at the pinned commit with the one on the default
+    branch today, so it says what moving the pin would change; a sync installs the pin
+    either way. Findings: `outdated` (changed or gone upstream) and `unknown` (the source
+    couldn't be read, or its pinned commit has no such folder).
     """
-    lock = json.loads(home.lock.read_text())["skills"]
-    found, trees = [], {}
-    for k in manifest.curated:
-        entry = lock.get(k.name, {})
-        if entry.get("source") != k.repo:
+    found = []
+    for s in manifest.sources:
+        if not s.skills:
             continue
-        if k.repo not in trees:
-            try:
-                trees[k.repo] = folders(k.repo)
-            except (OSError, ValueError) as e:
-                trees[k.repo] = e
-        tree = trees[k.repo]
-        if isinstance(tree, Exception):
-            found.append(Finding("unknown", k.name, f"(couldn't read {k.repo}: {tree})"))
+        try:
+            pinned, latest = folders(s.repo, s.commit), folders(s.repo)
+        except (OSError, ValueError) as e:
+            found += [Finding("unknown", k.name, f"(couldn't read {s.repo}: {e})") for k in s.skills]
             continue
-        folder = posixpath.dirname(entry.get("skillPath", ""))
-        upstream = tree.get(folder)
-        if upstream is None:
-            found.append(Finding("outdated", k.name, f"({k.repo} no longer has {folder or 'a root skill'}/)"))
-        elif upstream != entry.get("skillFolderHash"):
-            since = (entry.get("updatedAt") or entry.get("installedAt") or "?")[:10]
-            found.append(Finding("outdated", k.name, f"({k.repo} changed it since the install of {since}; run the sync)"))
+        diff = f"https://github.com/{s.repo}/compare/{s.commit}...HEAD"
+        for k in s.skills:
+            if k.path not in pinned:
+                found.append(Finding("unknown", k.name, f"({s.repo} has no {k.path}/ at the pinned {s.commit[:7]})"))
+            elif k.path not in latest:
+                found.append(Finding("outdated", k.name, f"({s.repo} no longer has {k.path}/)"))
+            elif pinned[k.path] != latest[k.path]:
+                found.append(Finding("outdated", k.name, f"({s.repo} changed it since the pinned {s.commit[:7]}; "
+                                                         f"to update, review {diff} and move the pin)"))
     return found
 
 
