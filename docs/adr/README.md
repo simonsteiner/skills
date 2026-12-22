@@ -21,4 +21,10 @@ One file per decision, named `NNNN-short-title.md` (zero-padded, incrementing). 
 - **Decision**: what we chose.
 - **Consequences**: what this makes easier, harder, or off-limits.
 
-ADRs are a historical log. Once written, prefer superseding an old ADR with a new one over rewriting it.
+## When a decision changes
+
+ADRs describe the decisions in force; git keeps the ones that no longer are. Never rewrite one to say something else:
+
+- **Replaced as a whole:** write a new ADR that lists the old approach among its options and why it was dropped, delete the old file, and repoint every link to it (`git grep <NNNN>`).
+- **Replaced in part:** write a new ADR that names the part it supersedes, and add a dated note to the old one linking to it. The old file stays until nothing in it holds.
+- **Never worth recording** (none of the reasons above apply): propose deleting it; don't do it as a side effect of other work.

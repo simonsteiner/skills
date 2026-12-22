@@ -55,7 +55,7 @@ npx changeset  # add a changeset for a user-visible change
 
 - **Never hand-edit a skill catalog.** Edit the skill or `third-party/skills.json` and run `scripts/build-catalog.py`; lint fails on a stale catalog.
 - **Never edit `CHANGELOG.md`.** Every PR a skill's user would notice adds a `.changeset/<name>.md` with `"simonsteiner-skills": minor|patch` front matter and a prose note; CI writes the changelog on `main` ([ADR 0006](docs/adr/0006-apply-changesets-on-main-without-a-version-pr.md)).
-- **Never rewrite an ADR.** Supersede it with a new one.
+- **Never rewrite an ADR; replace it.** When its decision changes, write a new ADR that lists the old approach among its options, delete the old file and repoint the links to it. One that's replaced only in part stays, with a dated note naming the new ADR (`docs/adr/README.md`).
 
 ## Gotchas
 

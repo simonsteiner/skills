@@ -77,11 +77,11 @@ Cloudflare's own skills for the developer platform. Curated across every agent t
 
 ### [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill)
 
-Cloudflare's single-skill repo for security audits, the starting point of their vulnerability-discovery harness. Separate from cloudflare/skills. Its security bar (boundary and result, severity anchors) is also adapted into review-prs' Security lens, since diff reviews never load this skill.
+Cloudflare's single-skill repo for security audits, the starting point of their vulnerability-discovery harness. Separate from cloudflare/skills. Its security bar (boundary and result, severity anchors) is also adapted into review-prs' Security lens, because review-prs reviews diffs without loading this skill.
 
 #### Model-invoked
 
-- **[security-audit](https://github.com/cloudflare/security-audit-skill/blob/HEAD/skills/security-audit/SKILL.md)**: Whole-codebase security audit: recon, parallel hunters, fresh verifiers that try to disprove each candidate, schema-checked findings.json and a report.
+- **[security-audit](https://github.com/cloudflare/security-audit-skill/blob/HEAD/skills/security-audit/SKILL.md)**: Whole-codebase security audit: one read-only reviewer per dozen files, a second check of every finding, then a cross-unit pass, merged into one report.
 
 ### [intercom/2x-skills](https://github.com/intercom/2x-skills)
 
@@ -99,10 +99,10 @@ Intercom's skills for Claude Code plugins. Only the generic workflow-hardening s
 - **[thermo-nuclear-code-review](https://github.com/intercom/2x-skills/blob/HEAD/plugins/code-review-tools/skills/thermo-nuclear-code-review/SKILL.md)**: Never curated: a sibling of the cursor/plugins review skill already declined for the owned arch-review (ADR 0004).
 - **[skill-review](https://github.com/intercom/2x-skills/blob/HEAD/plugins/skill-tools/skills/skill-review/SKILL.md)**: Never curated: built around Claude Code plugins with a fixed JSON report; scripts/lint-skills.py and evals cover the checkable part here.
 - **[fix-flaky-tests](https://github.com/intercom/2x-skills/blob/HEAD/plugins/test-tools/skills/fix-flaky-tests/SKILL.md)**: Never curated: only its RSpec/Buildkite references are filled in, and diagnosing-bugs covers the method.
-- **[audit-memory](https://github.com/intercom/2x-skills/blob/HEAD/plugins/claude-code-tools/skills/audit-memory/SKILL.md)**: Never curated: covers only Claude's memory store, and stale memories aren't a problem here yet.
-- **[cc-cost-analysis](https://github.com/intercom/2x-skills/blob/HEAD/plugins/claude-code-tools/skills/cc-cost-analysis/SKILL.md)**: Never curated: team-wide spend from OpenTelemetry in Honeycomb; there's no such pipeline for one user.
-- **[permissions-analyzer](https://github.com/intercom/2x-skills/blob/HEAD/plugins/claude-code-tools/skills/permissions-analyzer/SKILL.md)**: Never curated: the built-in /fewer-permission-prompts covers it.
-- **[tool-misses](https://github.com/intercom/2x-skills/blob/HEAD/plugins/claude-code-tools/skills/tool-misses/SKILL.md)**: Never curated: fixes missing tools with Homebrew on macOS, and runs its script through `${CLAUDE_PLUGIN_ROOT}`.
+- **[audit-memory](https://github.com/intercom/2x-skills/blob/HEAD/plugins/harness-tools/skills/audit-memory/SKILL.md)**: Never curated: covers only Claude's memory store, and stale memories aren't a problem here yet.
+- **[cc-cost-analysis](https://github.com/intercom/2x-skills/blob/HEAD/plugins/harness-tools/skills/cc-cost-analysis/SKILL.md)**: Never curated: team-wide spend from OpenTelemetry in Honeycomb; there's no such pipeline for one user.
+- **[permissions-analyzer](https://github.com/intercom/2x-skills/blob/HEAD/plugins/harness-tools/skills/permissions-analyzer/SKILL.md)**: Never curated: the built-in /fewer-permission-prompts covers it.
+- **[tool-misses](https://github.com/intercom/2x-skills/blob/HEAD/plugins/harness-tools/skills/tool-misses/SKILL.md)**: Never curated: fixes missing tools with Homebrew on macOS, and runs its script through `${CLAUDE_PLUGIN_ROOT}`.
 
 </details>
 
