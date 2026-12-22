@@ -11,13 +11,13 @@
           "name": "cloudflare",
           "path": "skills/cloudflare",
           "invocation": "model",
-          "why": "Umbrella platform skill: Workers, storage, AI, networking, security. Retrieval-first over live Cloudflare docs rather than pre-trained knowledge."
+          "why": "Umbrella platform skill: Workers, storage, AI, networking, security. Retrieval-first over live Cloudflare docs rather than pre-trained knowledge. Since the December 2026 pin it recommends the cf CLI for every project, including one without any Cloudflare configuration. Don't follow that in a Pages project deployed without a Wrangler file: `cf deploy` publishes a Worker without its functions/ folder and gives no warning (checked with cf 1.3.0)."
         },
         {
           "name": "wrangler",
           "path": "skills/wrangler",
           "invocation": "model",
-          "why": "Correct CLI syntax for deploys and resource management. Worth having loaded before any wrangler command. Since the December 2026 pin it also advises migrating existing Wrangler projects to Cloudflare's cf CLI with `cf migrate`, run only after approval. Cloudflare's migration docs don't mention Pages projects, so decline it there until that's checked."
+          "why": "Correct CLI syntax for deploys and resource management. Worth having loaded before any wrangler command. Since the December 2026 pin it also advises migrating existing Wrangler projects to Cloudflare's cf CLI with `cf migrate`, run only after approval. Decline that in a Cloudflare Pages project: cf doesn't support Pages, and `cf migrate` refuses one (checked with cf 1.3.0 in December 2026; cloudflare/cf#467). Needed for as long as any project is on Pages."
         },
         {
           "name": "workers-best-practices",
@@ -33,6 +33,11 @@
         }
       ],
       "archived": [
+        {
+          "name": "cf-cli",
+          "path": "skills/cf-cli",
+          "why": "Considered in December 2026 and not curated: every Cloudflare project here is on Pages, which cf doesn't support, and the skill doesn't say so. It recommends cf for all projects and `cf migrate` for Wrangler ones. Curate it once a project runs on Workers with cf."
+        },
         {
           "name": "durable-objects",
           "path": "skills/durable-objects",
