@@ -5,7 +5,7 @@
   model-invoked description has the summary the catalog lists
 - README.md links no unpublished skill (personal/, in-progress/, deprecated/), anywhere
 - every curated and archived skill in third-party/skills.json, and every source, says why,
-  and every curated skill records its invocation: "model" or "user"
+  and every curated skill records its invocation ("model" or "user") and its path
 - every source there is a GitHub repo, and one with curated skills pins a full commit SHA
 
 lint-skills.py runs check(); tests/tooling/test_published_rules.py tests it.
@@ -66,5 +66,9 @@ def check_manifest(repo):
         problems += [
             f'third-party/skills.json: skills entry {k.name} from {source.repo} needs "invocation": "model" or "user"'
             for k in source.skills if k.invocation not in third_party.INVOCATIONS
+        ]
+        problems += [
+            f'third-party/skills.json: skills entry {k.name} from {source.repo} needs "path": its folder in the repo'
+            for k in source.skills if not k.path.strip()
         ]
     return problems

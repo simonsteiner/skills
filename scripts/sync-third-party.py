@@ -32,7 +32,7 @@ sets must never overlap; scripts/tooling/skill_inventory.py enforces that.
 import sys
 from pathlib import Path
 
-from tooling import third_party
+from tooling import third_party, upstream
 from tooling.skill_inventory import inventory
 
 USAGE = """\
@@ -44,7 +44,8 @@ Usage: scripts/sync-third-party.py [--check | --outdated | --list]
              missing, conflict, pin, archived, drift and invocation, and only
              reports uncurated, unmanaged and note
   --outdated list the curated skills whose folder changed upstream since the pinned
-             commit; exits 1 when any did or a source couldn't be read
+             commit; exits 1 when any did, or 3 when a source couldn't be read or
+             its pin doesn't have the skill
              (authenticated by GH_TOKEN, GITHUB_TOKEN or a gh login, else anonymous)
   --list     print the curated list and the reason for each skill"""
 
@@ -106,12 +107,18 @@ def check(manifest, home, owned):
 
 
 def outdated(manifest):
-    """Report the curated skills that changed upstream since their pin; 1 when any did, or couldn't be checked."""
-    findings = third_party.outdated(manifest)
+    """Report the curated skills that changed upstream since their pin; 1 when any did.
+
+    3 when any couldn't be checked, whatever else changed: unlike an upstream change, that
+    can mean the next sync fails, so sync-skills.py --check counts it.
+    """
+    findings = upstream.outdated(manifest)
     for f in findings:
         print(f)
     if not findings:
         print("ok        every curated skill is pinned at what its upstream default branch has")
+    if any(f.kind == "unknown" for f in findings):
+        return 3
     return 1 if findings else 0
 
 

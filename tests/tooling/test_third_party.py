@@ -17,7 +17,6 @@ from tooling.third_party import (
     install_commands,
     link,
     load,
-    outdated,
     sync,
 )
 
@@ -57,7 +56,7 @@ class ThirdPartyTest(unittest.TestCase):
             os.utime(folder / "SKILL.md", (mtime, mtime))
 
     def locked(self, name, source, kind="github", commit=None):
-        self.lock[name] = {"source": source, "sourceType": kind, **({"commit": commit} if commit else {})}
+        self.lock[name] = {"source": source, "sourceType": kind, **({"commit": commit, "ref": commit} if commit else {})}
 
     def findings(self, owned=()):
         self.home.lock.parent.mkdir(parents=True, exist_ok=True)
@@ -91,11 +90,19 @@ class ThirdPartyTest(unittest.TestCase):
     def test_an_install_away_from_its_pin_fails(self):
         self.good_install()
         self.locked("alpha", "a/one", commit=B)
-        self.locked("beta", "b/two")  # no commit on record
+        self.locked("beta", "b/two")
         self.assertEqual(self.findings(), [
             ("pin       alpha installed at bbbbbbb, manifest pins aaaaaaa; run the sync", True),
-            ("pin       beta installed without a pinned commit, manifest pins bbbbbbb; run the sync", True),
+            ("pin       beta installed with no commit on record, manifest pins bbbbbbb; run the sync", True),
         ])
+
+    def test_an_install_at_its_pin_but_not_held_there_fails(self):
+        # What a sync from before the pins left: the CLI records the commit, and no ref.
+        self.good_install()
+        del self.lock["alpha"]["ref"]
+        self.assertEqual(self.findings()[0], (
+            ("pin       alpha installed at the pinned aaaaaaa but not held there, so `skills update` can move it; "
+            "run the sync"), True))
 
     def test_a_good_install_is_all_ok(self):
         self.good_install()
@@ -190,6 +197,7 @@ class ThirdPartyTest(unittest.TestCase):
         # S2 in docs/arch-review/2026-10-08-tooling.md: the first failure stopped everything.
         self.installed("alpha")
         calls = []
+        self.record("beta", "b/two", B)
 
         def run(cmd, **_):
             calls.append(cmd[4])
@@ -199,6 +207,26 @@ class ThirdPartyTest(unittest.TestCase):
         self.assertEqual(calls, [f"a/one@{A}", f"b/two@{B}"])
         self.assertEqual(failed, ["install from a/one"])
         self.assertTrue((self.home.agent_dir("codex") / "alpha").is_symlink())
+
+    def record(self, name, source, commit):
+        """What the CLI writes to the lock file when it installs a skill."""
+        self.locked(name, source, commit=commit)
+        self.home.lock.parent.mkdir(parents=True, exist_ok=True)
+        self.home.lock.write_text(json.dumps({"skills": self.lock}))
+
+    def test_sync_fails_a_skill_the_cli_skipped_while_exiting_0(self):
+        # A pin moved past an upstream rename: the CLI installs the source's other skills and
+        # exits 0, and the renamed one stays at the old commit.
+        self.installed("alpha")
+        self.record("alpha", "a/one", B)
+
+        def run(cmd, **_):
+            if cmd[4] == f"b/two@{B}":
+                self.record("beta", "b/two", B)
+            return SimpleNamespace(returncode=0)
+
+        self.assertEqual(sync(self.manifest, self.home, run, self.out.append, self.out.append), [
+            "install alpha: a/one was installed at aaaaaaa, but this skill wasn't; is it still there under that name?"])
 
     def test_sync_records_an_npx_it_cannot_run(self):
         self.installed("alpha")
@@ -219,48 +247,6 @@ class ThirdPartyTest(unittest.TestCase):
             {"sources": [{"repo": "a/b", "why": None, "skills": [{"name": "x"}]}]}))
         [source] = load(repo).sources
         self.assertEqual((source.agents, source.why, source.skills[0].why), ((), "", ""))
-
-    def outdated(self, trees):
-        """`outdated` findings against `trees`: {(repo, commit): {folder: sha}}, or an exception to raise."""
-        root = self.home.root.parent / "paths"
-        (root / "third-party").mkdir(parents=True)
-        manifest = json.loads(json.dumps(MANIFEST))
-        manifest["sources"][0]["skills"][0]["path"] = "skills/alpha"
-        manifest["sources"][1]["skills"][0]["path"] = ""  # the repo itself is the skill
-        (root / "third-party/skills.json").write_text(json.dumps(manifest))
-        asked = []
-
-        def folders(repo, commit="HEAD"):
-            asked.append((repo, commit))
-            if isinstance(trees[repo, commit], Exception):
-                raise trees[repo, commit]
-            return trees[repo, commit]
-
-        return [str(f) for f in outdated(load(root), folders)], asked
-
-    def test_outdated_compares_the_pinned_folder_with_upstream(self):
-        found, asked = self.outdated({
-            ("a/one", A): {"": "x", "skills/alpha": "old"}, ("a/one", "HEAD"): {"": "y", "skills/alpha": "new"},
-            ("b/two", B): {"": "root"}, ("b/two", "HEAD"): {"": "root"},
-        })
-        self.assertEqual(found, [("outdated  alpha (a/one changed it since the pinned aaaaaaa; to update, review "
-                                 f"https://github.com/a/one/compare/{A}...HEAD and move the pin)")])
-        self.assertEqual(asked, [("a/one", A), ("a/one", "HEAD"), ("b/two", B), ("b/two", "HEAD")])
-
-    def test_outdated_reports_a_skill_gone_upstream_and_an_unreadable_source(self):
-        found, _ = self.outdated({
-            ("a/one", A): {"": "x", "skills/alpha": "h"}, ("a/one", "HEAD"): {"": "x"},
-            ("b/two", B): OSError("rate limited"),
-        })
-        self.assertEqual(found, ["outdated  alpha (a/one no longer has skills/alpha/)",
-                                 "unknown   beta (couldn't read b/two: rate limited)"])
-
-    def test_outdated_reports_a_pin_without_the_skill(self):
-        found, _ = self.outdated({
-            ("a/one", A): {"": "x"}, ("a/one", "HEAD"): {"": "x", "skills/alpha": "h"},
-            ("b/two", B): {"": "root"}, ("b/two", "HEAD"): {"": "root"},
-        })
-        self.assertEqual(found, ["unknown   alpha (a/one has no skills/alpha/ at the pinned aaaaaaa)"])
 
     def test_listing(self):
         lines = third_party.listing(self.manifest)

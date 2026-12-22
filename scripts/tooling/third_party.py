@@ -4,7 +4,7 @@ The one reader of the manifest the tooling shares. It resolves each source's age
 (a source's own `agents`, else the top-level one), plans the `npx skills add` calls and
 the links into universal agents' directories, and compares a home directory against the
 manifest. Everything that touches a home directory takes it as an argument, so tests run
-against a throwaway one.
+against a throwaway one. What has changed upstream since the pins is tooling/upstream.py's.
 
 scripts/sync-third-party.py is the command line; see its docstring for the modes.
 """
@@ -14,7 +14,6 @@ import os
 import re
 import subprocess
 import sys
-import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -77,9 +76,15 @@ class Curated:
     repo: str
     agents: tuple
     why: str
-    path: str = ""  # the skill's folder in its repo
+    path: str = ""  # the skill's folder in its repo, "/" when the repo itself is the skill
     invocation: str = ""  # "model" or "user", as skills.json records it; "" when it doesn't
     commit: str = ""  # its source's pinned commit
+
+    @property
+    def folder(self):
+        """`path` as git names it: no slashes around it, "" for the repo root."""
+        folder = self.path.strip("/")
+        return "" if folder == "." else folder
 
 
 @dataclass(frozen=True)
@@ -204,9 +209,12 @@ def install_commands(manifest):
 def sync(manifest, home, run=subprocess.run, log=_stdout, err=_stderr):
     """Install every source, then link universal agents. Returns what failed.
 
-    A failing source doesn't stop the others, and the links are made either way.
+    A failing source doesn't stop the others, and the links are made either way. The CLI
+    exits 0 when it found only some of the skills it was asked for, so what it recorded in
+    the lock file decides whether a skill was installed.
     """
     failed = []
+    installed = []
     for s, cmd in install_commands(manifest):
         log(f"==> {s.repo}: {','.join(k.name for k in s.skills)}")
         # stdin from /dev/null: the CLI would otherwise wait on a prompt it can't show.
@@ -215,8 +223,13 @@ def sync(manifest, home, run=subprocess.run, log=_stdout, err=_stderr):
         except OSError as e:  # npx missing or not executable
             err(f"error: cannot run {cmd[0]}: {e.strerror}")
             ok = False
-        if not ok:
+        if ok:
+            installed += s.skills
+        else:
             failed.append(f"install from {s.repo}")
+    lock = json.loads(home.lock.read_text())["skills"] if home.lock.exists() else {}
+    failed += [f"install {k.name}: {k.repo} was installed at {k.commit[:7]}, but this skill wasn't; "
+               "is it still there under that name?" for k in installed if not at_pin(lock.get(k.name, {}), k)]
     failed += link(manifest, home, log, err)
     return failed
 
@@ -273,9 +286,18 @@ def check(manifest, home, owned):
             + _link_findings(manifest, home) + _invocation_findings(manifest, home))
 
 
+def at_pin(entry, skill):
+    """Whether a lock file entry says the skill is installed at its pinned commit and held there.
+
+    `commit` is where it is; `ref` is what `skills update` follows, the default branch when
+    there is none.
+    """
+    return entry.get("source") == skill.repo and entry.get("commit") == entry.get("ref") == skill.commit
+
+
 def _install_findings(manifest, lock):
-    """Each curated skill: ok, missing from the lock file, or installed from another source
-    or at another commit than the one pinned."""
+    """Each curated skill: ok, missing from the lock file, installed from another source, or
+    not held at the commit pinned for it."""
     found = []
     for k in manifest.curated:
         entry = lock.get(k.name, {})
@@ -284,9 +306,13 @@ def _install_findings(manifest, lock):
             found.append(Finding("missing", k.name, f"(from {k.repo})"))
         elif installed != k.repo:
             found.append(Finding("conflict", k.name, f"installed from {installed}, manifest says {k.repo}"))
-        elif entry.get("commit") != k.commit:
-            at = f"installed at {entry['commit'][:7]}" if entry.get("commit") else "installed without a pinned commit"
-            found.append(Finding("pin", k.name, f"{at}, manifest pins {k.commit[:7]}; run the sync"))
+        elif not at_pin(entry, k):
+            if entry.get("commit") == k.commit:
+                why = f"installed at the pinned {k.commit[:7]} but not held there, so `skills update` can move it"
+            else:
+                at = f"at {entry['commit'][:7]}" if entry.get("commit") else "with no commit on record"
+                why = f"installed {at}, manifest pins {k.commit[:7]}"
+            found.append(Finding("pin", k.name, f"{why}; run the sync"))
         else:
             found.append(Finding("ok", k.name))
     return found
@@ -364,16 +390,6 @@ def _link_findings(manifest, home):
     return found
 
 
-def _gh_token():
-    """The gh CLI's token for github.com, or None when gh is missing or logged out."""
-    try:
-        done = subprocess.run(["gh", "auth", "token", "--hostname", "github.com"],
-                              capture_output=True, text=True, timeout=10, check=False)
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    return done.stdout.strip() if done.returncode == 0 else None
-
-
 def invocation(skill_md):
     """"user" when a SKILL.md's frontmatter sets disable-model-invocation: true, else "model"."""
     m = FRONTMATTER.match(skill_md.read_text())
@@ -400,58 +416,6 @@ def _invocation_findings(manifest, home):
             found.append(Finding("invocation", k.name,
                                  f"(skills.json says {k.invocation}-invoked; the installed copy is {actual}-invoked; "
                                  "update skills.json and run scripts/build-catalog.py)"))
-    return found
-
-
-def github_folders(repo, commit="HEAD"):
-    """{folder path: git tree SHA} for every folder in `repo` at `commit` ("" is the root).
-
-    HEAD is the tip of the default branch.
-
-    One GitHub API call; a token lifts the anonymous rate limit of 60 calls an hour:
-    GH_TOKEN or GITHUB_TOKEN when set, else the gh CLI's login when there is one. Raises OSError when GitHub can't be reached, ValueError when the
-    answer isn't a complete tree.
-    """
-    request = urllib.request.Request(
-        f"https://api.github.com/repos/{repo}/git/trees/{commit}?recursive=1",
-        headers={"Accept": "application/vnd.github+json", "User-Agent": "skills-sync-third-party"},
-    )
-    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or _gh_token()
-    if token:
-        request.add_header("Authorization", f"Bearer {token}")
-    with urllib.request.urlopen(request, timeout=30) as response:
-        data = json.load(response)
-    if data.get("truncated") or "tree" not in data:
-        raise ValueError("GitHub returned an incomplete tree")
-    return {"": data["sha"]} | {e["path"]: e["sha"] for e in data["tree"] if e.get("type") == "tree"}
-
-
-def outdated(manifest, folders=github_folders):
-    """Curated skills whose folder upstream has changed since the commit pinned for them.
-
-    Compares each folder's git tree SHA at the pinned commit with the one on the default
-    branch today, so it says what moving the pin would change; a sync installs the pin
-    either way. Findings: `outdated` (changed or gone upstream) and `unknown` (the source
-    couldn't be read, or its pinned commit has no such folder).
-    """
-    found = []
-    for s in manifest.sources:
-        if not s.skills:
-            continue
-        try:
-            pinned, latest = folders(s.repo, s.commit), folders(s.repo)
-        except (OSError, ValueError) as e:
-            found += [Finding("unknown", k.name, f"(couldn't read {s.repo}: {e})") for k in s.skills]
-            continue
-        diff = f"https://github.com/{s.repo}/compare/{s.commit}...HEAD"
-        for k in s.skills:
-            if k.path not in pinned:
-                found.append(Finding("unknown", k.name, f"({s.repo} has no {k.path}/ at the pinned {s.commit[:7]})"))
-            elif k.path not in latest:
-                found.append(Finding("outdated", k.name, f"({s.repo} no longer has {k.path}/)"))
-            elif pinned[k.path] != latest[k.path]:
-                found.append(Finding("outdated", k.name, f"({s.repo} changed it since the pinned {s.commit[:7]}; "
-                                                         f"to update, review {diff} and move the pin)"))
     return found
 
 

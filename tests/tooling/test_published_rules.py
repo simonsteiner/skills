@@ -35,7 +35,7 @@ class PublishedRulesTest(unittest.TestCase):
         self.write("README.md", README)
         self.write(".claude-plugin/plugin.json", json.dumps({"skills": []}))
         self.write("third-party/skills.json", json.dumps({"agents": ["claude-code"], "sources": [
-            {"repo": "o/r", "commit": SHA, "why": "w", "skills": [{"name": "c", "why": "w", "invocation": "model"}],
+            {"repo": "o/r", "commit": SHA, "why": "w", "skills": [{"name": "c", "why": "w", "invocation": "model", "path": "skills/c"}],
              "archived": [{"name": "a", "why": "w"}]}]}))
         self.write("third-party/README.md", f"# Third-party skills\n\n{catalog.START}\n{catalog.END}\n")
         self.build()
@@ -122,7 +122,7 @@ class PublishedRulesTest(unittest.TestCase):
 
     def test_every_reason_must_be_text(self):
         manifest = {"agents": ["x"], "sources": [{"repo": "o/r", "commit": SHA, "why": None,
-                                               "skills": [{"name": "c", "why": "", "invocation": "user"}],
+                                               "skills": [{"name": "c", "why": "", "invocation": "user", "path": "c"}],
                                                "archived": [{"name": "a"}]}]}
         self.write("third-party/skills.json", json.dumps(manifest))
         self.build()
@@ -135,10 +135,19 @@ class PublishedRulesTest(unittest.TestCase):
     def test_a_curated_skill_records_its_invocation(self):
         for bad in ('"invocation": "auto"', '"invocation": null', '"note": "none"'):
             self.write("third-party/skills.json", json.dumps({"agents": ["x"], "sources": [
-                {"repo": "o/r", "commit": SHA, "why": "w", "skills": [{"name": "c", "why": "w"}]}]}).replace('"why": "w"}]', f'"why": "w", {bad}}}]'))
+                {"repo": "o/r", "commit": SHA, "why": "w", "skills": [{"name": "c", "path": "c", "why": "w"}]}]}).replace('"why": "w"}]', f'"why": "w", {bad}}}]'))
             self.build()
             self.assertEqual(self.problems(), [
                 'third-party/skills.json: skills entry c from o/r needs "invocation": "model" or "user"'], bad)
+
+    def test_a_curated_skill_records_its_path(self):
+        for bad in ('"path": ""', '"path": null', '"note": "none"'):
+            with self.subTest(bad):
+                self.edit("third-party/skills.json", '"path": "skills/c"', bad)
+                self.build()
+                self.assertEqual(self.problems(), [
+                    'third-party/skills.json: skills entry c from o/r needs "path": its folder in the repo'])
+                self.edit("third-party/skills.json", bad, '"path": "skills/c"')
 
     def test_a_source_with_curated_skills_pins_a_full_commit(self):
         for bad in ('"main"', '"v1.2.3"', f'"{SHA[:7]}"', f'"{SHA.upper()}"', f'"{SHA}\\n"', "null"):

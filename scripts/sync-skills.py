@@ -16,8 +16,8 @@ A sync runs, in order:
 
 --check fetches but changes nothing: how far the checkout is behind, link-skills.py
 --check, sync-third-party.py --check, and sync-third-party.py --outdated (whether upstream
-changed a curated skill since its pin). The last one never fails the check: a sync installs
-the pin whatever upstream has done since.
+changed a curated skill since its pin). A change upstream doesn't fail the check, as a sync
+installs the pin whatever upstream has done since; a source or pin that can't be read does.
 
 Needs git, Python 3.10+ and Node's npx (for the skills.sh CLI). Run it from a plain
 terminal, not inside an agent session (the CLI would install curated skills to that agent
@@ -31,6 +31,7 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent
 REPO = SCRIPTS.parent
+UNREADABLE = 3  # sync-third-party.py --outdated's exit status when it couldn't read a source or its pin
 PULLED = "SYNC_SKILLS_PULLED"  # set on the rerun after a pull, so it doesn't pull again
 
 USAGE = """\
@@ -75,8 +76,8 @@ def checkout(check):
 
 
 def run(script, *args):
-    """Run one of the sibling scripts; 1 when it failed."""
-    return int(subprocess.run([sys.executable, str(SCRIPTS / script), *args], check=False).returncode != 0)
+    """Run one of the sibling scripts; its exit status."""
+    return subprocess.run([sys.executable, str(SCRIPTS / script), *args], check=False).returncode
 
 
 def main(argv):
@@ -103,11 +104,12 @@ def main(argv):
              ("third-party skills", lambda: run("sync-third-party.py", *argv))]
     for title, step in steps:
         print(f"==> {title}", flush=True)
-        status |= step()
+        status |= int(step() != 0)
         print(flush=True)
     if check:
         print("==> third-party updates", flush=True)
-        run("sync-third-party.py", "--outdated")  # not something a sync changes, so not in the status
+        # An upstream change isn't something a sync brings in, so only a failed read counts.
+        status |= int(run("sync-third-party.py", "--outdated") == UNREADABLE)
         print(flush=True)
     return status
 

@@ -47,7 +47,7 @@ npx changeset  # add a changeset for a user-visible change
 
 ### Tooling and tests
 
-- **One executable per command at the top of `scripts/`, shared code in the `scripts/tooling/` package.** What counts as an owned skill lives only in `scripts/tooling/skill_inventory.py`, and everything about `third-party/skills.json` only in `scripts/tooling/third_party.py`.
+- **One executable per command at the top of `scripts/`, shared code in the `scripts/tooling/` package.** What counts as an owned skill lives only in `scripts/tooling/skill_inventory.py`, and everything about `third-party/skills.json` only in `scripts/tooling/third_party.py`, bar the comparison of its pins with GitHub in `upstream.py`.
 - **Tests live in `tests/`, never beside the code.** `tests/tooling/` for the package, `tests/skill_scripts/` for scripts bundled in skills, `tests/skills/` for checks on skill prose (rules a `SKILL.md` and its sibling files must keep).
 - **Use `uv run --locked --no-build`, not `pip`.** `pyproject.toml` and `uv.lock` pin `ruamel.yaml`, the tooling's one dependency.
 

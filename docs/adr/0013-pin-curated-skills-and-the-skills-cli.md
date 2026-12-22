@@ -20,7 +20,8 @@ ADR 0002 accepted having no pins because pinning would have meant vendoring. Tha
 ## Consequences
 
 - **Updating is a reviewed change.** `--outdated` lists the skills whose folder changed since the pin, with a link to the diff; moving the pin is a commit in this repo. Fixes from upstream wait for that too.
-- `--check` fails with `pin` when an install isn't at its pinned commit. An install from before the pins can pass, but until a sync reinstalls it at the pin, `skills update` still moves it to upstream's latest.
-- `sync-skills.py --check` still lists upstream changes but no longer fails on them, because a sync wouldn't install them.
+- `--check` fails with `pin` when an install isn't at its pinned commit, or is there but not held: an install from before the pins has no `ref` in the lock file, so `skills update` would move it to upstream's latest. One sync fixes both.
+- **A sync checks the lock file, not only the CLI's exit code**, which is 0 when a pin has moved past a skill's rename or removal and the source's other skills installed.
+- `sync-skills.py --check` still lists upstream changes but no longer fails on them, because a sync wouldn't install them. It still fails on a source or pin it can't read.
 - **A pin fixes the skill's files, not what they fetch.** `modern-web-guidance` still runs `npx -y modern-web-guidance@latest`, and the CLI's own npm dependencies are version ranges.
 - A pin is only as good as the review behind it. It stops an unreviewed change from arriving; it doesn't vouch for the pinned one.

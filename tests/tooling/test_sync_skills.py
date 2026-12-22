@@ -117,14 +117,17 @@ class CheckoutTest(unittest.TestCase):
                   "==> third-party skills", "stub sync-third-party.py")]
         self.assertEqual(order, sorted(order))
 
-    def test_check_lists_upstream_changes_without_failing_on_them(self):
+    def test_check_fails_on_what_a_sync_would_change_or_trip_over(self):
         def run(script, *args):
             ran.append((script, *args))
-            return int(args == (failing,))
+            return code if args == (step,) else 0
 
-        for failing, status in (("--outdated", 0), ("--check", 1)):
+        cases = [("--outdated", 1, 0),  # upstream changed a skill: a sync still installs the pin
+                 ("--outdated", 3, 1),  # a source or its pin couldn't be read
+                 ("--check", 2, 1)]
+        for step, code, status in cases:
             ran = []
-            with (self.subTest(failing), mock.patch.object(sync_skills, "run", run),
+            with (self.subTest(step=step, code=code), mock.patch.object(sync_skills, "run", run),
                   mock.patch.object(sync_skills, "checkout", lambda check: 0),
                   contextlib.redirect_stdout(io.StringIO())):
                 self.assertEqual(sync_skills.main(["--check"]), status)
