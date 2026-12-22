@@ -1,5 +1,11 @@
 # simonsteiner-skills
 
+## 1.22.0
+
+### Minor Changes
+
+- [#113](https://github.com/simonsteiner/skills/pull/113) [`6144927`](https://github.com/simonsteiner/skills/commit/61449273a43d9f856ed56754f4a83943cbc36455) Thanks [@simonsteiner](https://github.com/simonsteiner)! - `scripts/sync-skills.py` now installs each curated third-party skill at a commit pinned in `third-party/skills.json`, using a fixed version of the skills.sh CLI. Before, every sync took whatever was newest on both. `--check` reports a skill that isn't at its pinned commit, and still lists what changed upstream, now with a link to the diff to read before moving a pin. Run the sync once: until then, `--check` reports skills installed before the pins, because `npx skills update` can still move them.
+
 ## 1.21.0
 
 ### Minor Changes
