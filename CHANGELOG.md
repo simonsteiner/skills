@@ -1,5 +1,11 @@
 # simonsteiner-skills
 
+## 1.23.0
+
+### Minor Changes
+
+- [#114](https://github.com/simonsteiner/skills/pull/114) [`5e40234`](https://github.com/simonsteiner/skills/commit/5e402349c5075b0ed98da2ae25ffd7c5152b29ce) Thanks [@simonsteiner](https://github.com/simonsteiner)! - Move the pins of five curated sources to their December 2026 commits, after reading the diffs. `security-audit` now audits by unit review instead of the six-phase workflow, and writes a differently shaped `findings.json`; ask for the "six-phase audit" to get the old one. `domain-modeling` now deletes an ADR it replaces and any ADR that fails its bar, so a repo that keeps its ADRs should say so in its `AGENTS.md`; `arch-review` lets it delete only the one it replaces. The Cloudflare skills now also advise migrating existing Wrangler projects to the `cf` CLI, after asking.
+
 ## 1.22.0
 
 ### Minor Changes
