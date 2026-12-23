@@ -299,7 +299,7 @@ def _prose_problems(text):
     return out
 
 
-def _fenced_blocks(text):
+def fenced_blocks(text):
     """The contents of each fenced block: ``` or ~~~, three or more, indented or not (list items),
     closed by a line of nothing but at least the same run; a fence line with an info string inside
     is content (CommonMark). An opener that never closes is skipped."""
@@ -320,7 +320,7 @@ def _fenced_blocks(text):
 def _command_problems(folder, text):
     """Commands in one Markdown file: bundled scripts run by a bare path, unpinned one-off packages."""
     out = []
-    for block in _fenced_blocks(text):
+    for block in fenced_blocks(text):
         for path in sorted(set(BARE_SCRIPT.findall(block))):
             if (folder / path).is_file():
                 out.append(f"code block runs {path!r}; write <skill-dir>/{path}, agents run it from the user's repo")

@@ -9,9 +9,11 @@ import re
 import unittest
 from pathlib import Path
 
+from tooling.authoring_rules import fenced_blocks
+
 PRODUCTIVITY = Path(__file__).resolve().parents[2] / "skills" / "productivity"
 SKILLS = ("publish-postplan", "read-postplan")
-ON_REQUEST = "## Only when the user asks for it by name"
+ON_REQUEST = "## Only on an explicit request"
 
 
 def split_on_request(text):
@@ -23,11 +25,11 @@ def split_on_request(text):
 
 
 def commands(text, name):
-    """Every `postplan <name> …` command, from code blocks and inline code."""
-    blocks = re.findall(r"(?ms)^```bash\n(.*?)^```", text)
-    inline = re.findall(r"`([^`\n]+)`", re.sub(r"(?ms)^```.*?^```", "", text))
-    lines = [line for block in blocks for line in block.splitlines()] + inline
-    return [line for line in lines if re.search(rf"\bpostplan {name}\b", line)]
+    """Every `postplan <name> …` command, `npx … postplan@<version> <name>` included, from code
+    blocks and inline code."""
+    lines = [line for block in fenced_blocks(text) for line in block.replace("\\\n", " ").splitlines()]
+    lines += re.findall(r"(?<!`)`([^`\n]+)`(?!`)", text)
+    return [line for line in lines if re.search(rf"\bpostplan(?:@\S+)?\s+{name}\b", line)]
 
 
 class PostplanPrivateDefaultTest(unittest.TestCase):
@@ -47,6 +49,12 @@ class PostplanPrivateDefaultTest(unittest.TestCase):
         self.assertNotIn("--public", default)
         self.assertIn("--public", on_request)
         self.assertRegex(on_request, r"only when the user explicitly asks for a public page")
+
+    def test_the_upload_command_for_someone_elses_draft_is_ignored(self):
+        # The CLI's suggestion there has no --private, so running it would publish the copy publicly.
+        bullet = re.search(r"(?m)^- \*\*`owned: false`:\*\*.*$", self.text["publish-postplan"])
+        self.assertTrue(bullet, "publish-postplan has no `owned: false` bullet")
+        self.assertRegex(bullet.group(0), r"`uploadCommand` would publish your copy \*\*publicly\*\*, so ignore it")
 
     def test_reading_never_uploads(self):
         self.assertEqual(commands(self.text["read-postplan"], "upload"), [])
