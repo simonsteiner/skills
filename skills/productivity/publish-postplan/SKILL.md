@@ -1,0 +1,89 @@
+---
+name: publish-postplan
+description: >
+  Publishes HTML plans, reports, comparisons and UI mocks to Postplan as private drafts, updates them later, and shares a single version through an expiring link. Use when the user wants something put on Postplan, asks for an HTML plan, spec, report, comparison or mock they can open or send as a link, or wants an earlier Postplan draft found, edited, compared, shared, made public or taken down. Not for HTML that ships in the product, or for only reading a postplan.dev URL (read-postplan).
+compatibility: Requires Node 20+ and the postplan CLI, logged in. Checked against postplan 0.0.15.
+---
+
+# Publish to Postplan
+
+Postplan hosts static HTML drafts. **Every new draft is private.** The CLI's own default is public, where anyone with the link can read every version, and no setting changes that, so each command that creates a draft carries `--private`.
+
+## 1. Check the CLI
+
+`postplan check --json` reports sign-in, size limits and what the page sandbox blocks. If the command is missing, run it as `npx --yes --ignore-scripts postplan@0.0.15` and offer the global install.
+
+If it isn't signed in, ask the user to run `postplan auth login` in their own terminal: it prompts for a key. Don't ask for the key in chat, print it, or read `~/.postplan/credentials.json`.
+
+## 2. Write the page
+
+Start from what the reader has to understand or decide, and say which numbers are measured and which are estimates. Then keep to what Postplan accepts:
+
+- One HTML file, or a folder with an `index.html` and relative links between pages. Give each page a `<title>`; without one the draft is named after the file.
+- Scripts inline only. Fetch, browser storage, forms, iframes and external scripts are blocked. Stylesheets, images, fonts and media load over HTTPS; images, fonts and media also work as `data:` URLs.
+- **No secrets, private URLs or local paths**, in private drafts too: a share link shows the page to whoever holds it. Read the finished HTML for them, comments and pasted logs included.
+
+Save the page outside any git checkout unless the user wants it in the repo. For a file inside one, the CLI also sends Postplan the branch, commit hash and commit subject (the repo's name goes along either way when you run it from a checkout). Only the owner sees them there.
+
+If the page is visual or interactive, look at it at phone and desktop width before uploading.
+
+## 3. Publish a new draft
+
+```bash
+postplan check <path> --json   # fix errors, read warnings
+postplan upload <path> --new --private --json
+```
+
+`--new` matters: the CLI remembers which draft a path was last uploaded to, and without it a reused path becomes a new version of that older draft. Add `--harness "<agent>" --model "<model>"` when you know both names for certain; only the owner sees them.
+
+Check the receipt before reporting: exit status 0, `ok: true` and `visibility: "private"`. If it says `public`, tell the user at once and offer `postplan disable <draft-id>`.
+
+Report the `url`, **its visibility** ("private: opens only when you're signed in to Postplan") and the version. Cite `versionUrl` instead when recording a decision, because `url` follows later edits. Keep the draft ID and version for edits.
+
+After a network failure, rerun the identical command on the unchanged file. The CLI resends the same operation, so it doesn't create a second draft.
+
+## 4. Edit a draft
+
+An update keeps the draft's audience, and a visibility flag that contradicts it fails. **Don't add `--private` to an update yourself**; use the command the CLI gives you, which carries the flag only when the draft is private:
+
+- **Published in this session:** edit the file, then run the last receipt's `updateCommand` with `--json`.
+- **Otherwise:** find it with `postplan list --search "<words>" --json` if you have no URL. In a fresh directory run `postplan download <url> --json`, edit the file at `path`, then run the receipt's `uploadCommand` with `--json`.
+- **`owned: false`:** it's someone else's draft and can't be updated. Its `uploadCommand` would publish your copy **publicly**, so ignore it. If the user wants their own copy, publish the file as a new draft (step 3).
+
+If the draft being edited is public, say so before uploading, since the edit is public at once.
+
+`version_conflict` means someone saved a newer version. Run the `diffCommand` from the error, download the latest version, redo the edit there and upload that. Don't get past it with `--new`, which leaves two drafts.
+
+## 5. Share a private draft
+
+"Share this", "send it to them" or "give me a link for the team" means a share link to one version, not a public draft:
+
+```bash
+postplan share <draft-id> --version <n> --days 7 --json
+```
+
+Give the user the `url`, its expiry, and the warning that **anyone with that link can open that version** until then. Later versions stay private, so an edit needs a new share. The link is shown only once; put it in your reply to the user and nowhere else (no files, commits, PRs or logs).
+
+`postplan shares <draft-id>` lists the active links and `postplan revoke <share-id>` ends one. On a public draft `share` returns 404: its normal URL already works for everyone.
+
+## 6. Compare proposals
+
+```bash
+postplan compare create "<title>" <url-a> <url-b> --json
+```
+
+The comparison is visible only to its owner; check for `isPublic: false`. It takes only drafts on this account.
+
+- `postplan compare add <comparison-url> <version-url> --json` adds a proposal, or a new version of one, which keeps its letter.
+- `postplan compare show <comparison-url> --json` lists the entries.
+- `postplan compare pick <comparison-url> <letter> --version <n> --json` records the decision. Run it only for the choice the user made, with the version they looked at.
+
+## Only when the user asks for it by name
+
+Each of these widens access or can't be undone:
+
+- **Public:** only when the user explicitly asks for a public page, one anyone can open. Publish with `postplan upload <path> --new --public --json` and say that anyone with the link can read every version, later ones included. A private draft can't be made public; that takes a new draft. `compare create --public` accepts only public drafts.
+- **`postplan private <draft-id>`** closes a public draft and its whole history for good.
+- **`postplan disable <draft-id>`** ends all access to the draft for good, shares included.
+
+See [CREDITS.md](CREDITS.md) for where this comes from.

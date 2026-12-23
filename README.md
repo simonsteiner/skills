@@ -58,6 +58,13 @@ Skills live in buckets under [`skills/`](./skills/) and split on one axis: who c
 - **[setup-lefthook](./skills/engineering/setup-lefthook/SKILL.md)**: Sets up lefthook git hooks in a project: installs lefthook the way the stack expects, writes a lefthook.yml whose pre-commit jobs fix and check only what's staged, adds a per-file token budget that blocks oversized agent-written files with instructions for splitting them, and blocks em and en dashes in staged files.
 - **[sync-and-branch](./skills/engineering/sync-and-branch/SKILL.md)**: Puts work on a fresh branch cut from the up-to-date default branch (or a base the user names), carrying uncommitted changes along when they're the branch's work, or syncs a fork's default branch with its upstream.
 
+### Productivity
+
+#### Model-invoked
+
+- **[publish-postplan](./skills/productivity/publish-postplan/SKILL.md)**: Publishes HTML plans, reports, comparisons and UI mocks to Postplan as private drafts, updates them later, and shares a single version through an expiring link.
+- **[read-postplan](./skills/productivity/read-postplan/SKILL.md)**: Reads a Postplan page, share link, comparison or version diff without sending credentials to the page.
+
 <!-- skill-catalog:end -->
 
 ## Third-party skills

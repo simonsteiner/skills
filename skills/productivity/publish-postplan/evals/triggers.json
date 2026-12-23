@@ -1,0 +1,47 @@
+{
+  "skills": [
+    "publish-postplan"
+  ],
+  "triggers": [
+    {
+      "query": "write the migration plan as an HTML page and put it on postplan",
+      "should_trigger": true
+    },
+    {
+      "query": "compare the three queue options in an HTML report and give me a link I can open on my phone",
+      "should_trigger": true
+    },
+    {
+      "query": "mock up two versions of the settings page and send me links so I can pick one",
+      "should_trigger": true
+    },
+    {
+      "query": "update the rollout draft on postplan, phase 2 is done",
+      "should_trigger": true
+    },
+    {
+      "query": "give me a link to that plan for a colleague, it should stop working after a week",
+      "should_trigger": true
+    },
+    {
+      "query": "take the onboarding draft on postplan offline",
+      "should_trigger": true
+    },
+    {
+      "query": "summarize https://postplan.dev/d/abc123def456/v/3/",
+      "should_trigger": false
+    },
+    {
+      "query": "build the landing page in src/pages/index.astro",
+      "should_trigger": false
+    },
+    {
+      "query": "write the plan to docs/plans/queue.md",
+      "should_trigger": false
+    },
+    {
+      "query": "add the before/after screenshots to the PR",
+      "should_trigger": false
+    }
+  ]
+}
