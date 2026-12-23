@@ -55,6 +55,8 @@ Report the `url`, **its visibility** ("private: opens only when you're signed in
 
 After a network failure, rerun the identical command on the unchanged file. The CLI resends the same operation, so it doesn't create a second draft.
 
+**"Missing or inconsistent upload receipt" is not a network failure**, though the CLI reports `code: "network"` and says to retry. The page may already be published, and publicly. Don't retry: find it with `postplan list --search "<title>" --json` and look at its `visibility`. If it's `public`, tell the user and offer `postplan private <draft-id>` as above. If it's `private`, take the ID and URL from the list. If it isn't listed, then retry.
+
 ## 4. Edit a draft
 
 An update keeps the draft's audience, and a visibility flag that contradicts it fails. **Don't add `--private` to an update yourself**; use the command the CLI gives you, which carries the flag only when the draft is private:
