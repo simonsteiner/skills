@@ -21,6 +21,7 @@ Options:
 - **An update takes the CLI's own command**, which repeats `--private` only for a private draft. An update can't change the audience, and a flag that contradicts it fails.
 - **One exception to following the CLI:** for someone else's public draft, `postplan download` suggests an upload command without `--private`. The skill says to ignore it.
 - **"Share this" means an expiring share link** to one version of the private draft. `--public`, `postplan private` and `postplan disable` need an explicit request.
+- **The Markdown in the repo stays the source.** A plan is written to its dated file first and the page is built from it, titled with the file's name so a search finds the draft. The HTML isn't committed. A draft alone would be out of git, PR review and other agents' reach.
 - **No bundled script.** Publishing is one command, and with `--private` the CLI already fails when the server's receipt isn't private. A wrapper would add only the flag. `tests/skills/test_postplan_private_default.py` fails if the skill shows a creating command without it, or `--public` outside the section for explicit requests.
 
 ## Consequences

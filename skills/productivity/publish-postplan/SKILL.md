@@ -1,13 +1,23 @@
 ---
 name: publish-postplan
 description: >
-  Publishes HTML plans, reports, comparisons and UI mocks to Postplan as private drafts, updates them later, and shares a single version through an expiring link. Use when the user wants something put on Postplan, asks for an HTML plan, spec, report, comparison or mock they can open or send as a link, or wants an earlier Postplan draft found, edited, compared, shared, made public or taken down. Not for HTML that ships in the product, or for only reading a postplan.dev URL (read-postplan).
+  Publishes HTML plans, reports, comparisons and UI mocks to Postplan as private drafts, updates them later, and shares a single version through an expiring link. Use when the user wants something put on Postplan, asks for an HTML version of a plan, spec or report, or a comparison or mock, that they can open or send as a link, or wants an earlier Postplan draft found, edited, compared, shared, made public or taken down. Not for a plan or report asked for without a page or link (that is a Markdown file in the repo), for HTML that ships in the product, or for only reading a postplan.dev URL (read-postplan).
 compatibility: Requires Node 20+ and the postplan CLI, logged in. Checked against postplan 0.0.15.
 ---
 
 # Publish to Postplan
 
 Postplan hosts static HTML drafts. **Every new draft is private.** The CLI's own default is public, where anyone with the link can read every version, and no setting changes that, so each command that creates a draft carries `--private`.
+
+## Plans that live in a repo
+
+A plan, report or research note belongs in the repo as Markdown, named and placed as the repo does it (often `docs/plans/YYYY-MM-DD-<slug>.md`). Postplan shows a copy for reading or sending; it isn't in git, and other agents and reviewers don't see it.
+
+- **Markdown first.** If the file doesn't exist yet, write it before the page, then build the page from it. Outside a repo, or when the user wants only the page, skip this.
+- **Same name.** Start the page's `<title>` with the file name without `.md`: `2026-12-23-queue-design: Queue design`. `postplan list --search "2026-12-23-queue-design" --json` then finds the draft, so the repo needs no link to it.
+- **Edit the Markdown, then the page.** Find the draft by that name, rebuild the page from the changed file and update the same draft (step 4). If the draft has something the Markdown lacks, bring it into the Markdown first.
+- **Don't commit the HTML**, unless the user asks: it would be a second copy to maintain.
+- **Mocks and side-by-side options** go straight to Postplan. Once the user picks one, write the choice and its reason into the plan in words; a link to a private draft opens only for its owner.
 
 ## 1. Check the CLI
 
