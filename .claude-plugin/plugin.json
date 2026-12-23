@@ -13,6 +13,8 @@
     "./skills/engineering/review-prs",
     "./skills/engineering/setup-lefthook",
     "./skills/engineering/sync-and-branch",
-    "./skills/engineering/test-review"
+    "./skills/engineering/test-review",
+    "./skills/productivity/publish-postplan",
+    "./skills/productivity/read-postplan"
   ]
 }

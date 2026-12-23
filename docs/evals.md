@@ -39,7 +39,7 @@ Subagents run on the session's model and effort unless told otherwise. Spawn eac
 | Executor | the session's model | it should behave like real sessions |
 | Grader | not measured yet | |
 
-State a fan-out's rough token cost before starting it. On 2026-11-22 a trigger run routed on Opus at high effort cost about 460k tokens to check a two-line prompt change, and a "full repo eval" plan ran to several million; it was shelved in favour of [mining real sessions](session-mining.md), which covers hundreds of real loads per skill where an eval has three invented prompts.
+State a fan-out's rough token cost before starting it. A trigger run without a baseline cost about 353k tokens on 2026-12-24 (91 prompts, seven Haiku routers); each router takes about 50k, nearly all of it the harness's own context, so count routers rather than prompts. On 2026-11-22 a trigger run routed on Opus at high effort cost about 460k tokens to check a two-line prompt change, and a "full repo eval" plan ran to several million; it was shelved in favour of [mining real sessions](session-mining.md), which covers hundreds of real loads per skill where an eval has three invented prompts.
 
 ## Setups that need GitHub
 

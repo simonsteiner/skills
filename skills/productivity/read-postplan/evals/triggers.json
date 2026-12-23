@@ -1,0 +1,35 @@
+{
+  "skills": [
+    "read-postplan"
+  ],
+  "triggers": [
+    {
+      "query": "summarize https://postplan.dev/d/abc123def456/v/3/",
+      "should_trigger": true
+    },
+    {
+      "query": "implement the plan at https://abc123def456.postplan.dev/",
+      "should_trigger": true
+    },
+    {
+      "query": "what changed here? https://postplan.dev/changes/abc123def456/2/3",
+      "should_trigger": true
+    },
+    {
+      "query": "which option won in https://postplan.dev/c/Ab3dE5fG7hJ9kL1m",
+      "should_trigger": true
+    },
+    {
+      "query": "write the migration plan as an HTML page and put it on postplan",
+      "should_trigger": false
+    },
+    {
+      "query": "read https://example.com/blog/queue-design and tell me if it fits",
+      "should_trigger": false
+    },
+    {
+      "query": "update the rollout draft on postplan, phase 2 is done",
+      "should_trigger": false
+    }
+  ]
+}
