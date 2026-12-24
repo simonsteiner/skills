@@ -15,8 +15,8 @@ SCRIPT = (Path(__file__).resolve().parents[2]
 
 
 def thread(id, *authors, resolved=False, total=None):
-    comments = [{"databaseId": i, "author": {"login": a}, "body": "b", "url": "u", "originalLine": 1, "diffHunk": "@@"}
-                for i, a in enumerate(authors)]
+    comments = [{"databaseId": i, "author": {"__typename": "Bot" if a == "coderabbitai" else "User", "login": a},
+                 "body": "b", "url": "u", "originalLine": 1, "diffHunk": "@@"} for i, a in enumerate(authors)]
     return {"id": id, "isResolved": resolved, "isOutdated": False, "path": "a.ts", "line": 3, "startLine": None,
             "comments": {"totalCount": total or len(comments), "nodes": comments}}
 
@@ -83,6 +83,13 @@ class UnresolvedThreadsTest(unittest.TestCase):
                                                   thread("C", "me"), thread("D", "me", "me")], pr=9)
         self.assertEqual({t["id"]: t["awaitingReviewer"] for t in threads},
                          {"A": True, "B": False, "C": False, "D": False})
+
+    def test_says_whether_a_bot_opened_the_thread(self):
+        by_bot, by_person = thread("A", "coderabbitai", "me"), thread("B", "alice", "coderabbitai")
+        _, threads = self.run_with([review("")], [by_bot, by_person, thread("C", "me")])
+        self.assertEqual({t["id"]: t["bot"] for t in threads}, {"A": True, "B": False, "C": False})
+        [query] = [a for c in self.gh.calls for a in c["args"] if a.startswith("query=")]
+        self.assertIn("author { __typename login }", query)
 
     def test_warns_when_no_review_is_real(self):
         failed = [review("Copilot encountered an error while reviewing."), review("Rate limit exceeded."),

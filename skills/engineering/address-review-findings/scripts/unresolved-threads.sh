@@ -17,6 +17,7 @@ set -euo pipefail
 # (CodeRabbit, Copilot), whose threads are still listed, or only thread replies.
 # awaitingReviewer is true when you (the authenticated user) already replied last in a
 # thread someone else started; reply again only if the reviewer has said more since.
+# bot is true when a bot opened the thread, whatever its login looks like.
 # A thread whose commentCount exceeds its comments array has more than one page of
 # comments; open its url.
 
@@ -81,7 +82,7 @@ query($owner:String!, $repo:String!, $number:Int!, $endCursor:String) {
           id isResolved isOutdated path line startLine
           comments(first:100) {
             totalCount
-            nodes { databaseId author { login } body url originalLine diffHunk }
+            nodes { databaseId author { __typename login } body url originalLine diffHunk }
           }
         }
       }
@@ -90,6 +91,7 @@ query($owner:String!, $repo:String!, $number:Int!, $endCursor:String) {
 }' --jq '.data.repository.pullRequest.reviewThreads.nodes[]
   | select(.isResolved | not)
   | {id, isOutdated, path, line, startLine, commentCount: .comments.totalCount,
+     bot: (.comments.nodes[0].author.__typename == "Bot"),
      awaitingReviewer: ((.comments.nodes | last | .author.login) == env.ME
        and any(.comments.nodes[]; .author.login != env.ME)),
      comments: .comments.nodes}'
