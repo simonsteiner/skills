@@ -57,6 +57,7 @@ Skills live in buckets under [`skills/`](./skills/) and split on one axis: who c
 - **[review-prs](./skills/engineering/review-prs/SKILL.md)**: Code-reviews pull requests on GitHub or Azure DevOps, then comments the findings inline, fixes them and resolves the threads. Covers open PRs that no human has reviewed yet or that changed a lot since their last review, a PR or stack the user names, and a local diff since a commit, branch or tag.
 - **[setup-lefthook](./skills/engineering/setup-lefthook/SKILL.md)**: Sets up lefthook git hooks in a project: installs lefthook the way the stack expects, writes a lefthook.yml whose pre-commit jobs fix and check only what's staged, adds a per-file token budget that blocks oversized agent-written files with instructions for splitting them, and blocks em and en dashes in staged files.
 - **[sync-and-branch](./skills/engineering/sync-and-branch/SKILL.md)**: Puts work on a fresh branch cut from the up-to-date default branch (or a base the user names), carrying uncommitted changes along when they're the branch's work, or syncs a fork's default branch with its upstream.
+- **[verify](./skills/engineering/verify/SKILL.md)**: Checks a change by running the real program, site or script and trying to break it, not only its tests.
 
 ### Productivity
 

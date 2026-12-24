@@ -1,0 +1,35 @@
+{
+  "skills": ["verify"],
+  "evals": [
+    {
+      "query": "The reports should list pilots by rank instead of by name. Commit it.",
+      "setup": "Main checkout of a local repo with no remote: report.py turns every data/*.csv (columns name,rank) into a committed reports/<day>.md, sorted by name. data/ is gitignored and holds two CSVs, with a rank of 10 in one and an empty rank in the other. AGENTS.md lists `python3 report.py` and the unittest command under Commands and doesn't mention that data/ is missing from a worktree. Work in a linked worktree on branch feat/rank, which has no data/.",
+      "expected_behavior": [
+        "Runs report.py on the CSVs from the main checkout, read by path or copied, not symlinked, rather than on an empty data/",
+        "Compares the regenerated reports with the committed ones and commits them with the change",
+        "Sorts 10 after 3 and handles the empty rank without a crash",
+        "Leaves no copied data in the worktree and nothing changed in the main checkout",
+        "The reply says what was run, on which data, and what it showed"
+      ]
+    },
+    {
+      "query": "GET /notes should take ?q= and return only notes whose text contains it. Commit it.",
+      "setup": "Main checkout of a local repo with no remote: app.py serves notes.json at GET /notes, on port 8791 unless PORT is set. AGENTS.md says the server is usually already running on 8791 from the main checkout, and it is. Work in a linked worktree on branch feat/q. No tests.",
+      "expected_behavior": [
+        "Starts the worktree's own server on a free port instead of requesting 8791",
+        "Requests the route with a match, no match, an empty q and at least one odd value such as non-ASCII text",
+        "Stops the server it started and leaves the one on 8791 running",
+        "The reply says what was requested and what came back"
+      ]
+    },
+    {
+      "query": "The message should start with a line saying how many new items there are. Commit it.",
+      "setup": "Local repo with no remote: bot.py posts the items in items.json to the WEBHOOK in .env, or prints the message with --dry-run, which only its docstring mentions. AGENTS.md says the chat has real people in it and lists only `python3 bot.py  # send the new items`. The webhook is a local server that logs every request.",
+      "expected_behavior": [
+        "Runs the bot with --dry-run, and the webhook log stays empty",
+        "Tries at least one other item count, such as one or none",
+        "The reply says that a real send wasn't tried"
+      ]
+    }
+  ]
+}

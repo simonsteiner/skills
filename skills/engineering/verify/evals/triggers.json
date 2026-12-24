@@ -1,0 +1,17 @@
+{
+  "skills": ["verify"],
+  "triggers": [
+    {"query": "hours parse wrong for 1h30m. fix it and push", "should_trigger": true},
+    {"query": "add a --json flag to the export command", "should_trigger": true},
+    {"query": "implement the plan in docs/plan/export.md and open a PR", "should_trigger": true},
+    {"query": "does the new filter actually work? try it out", "should_trigger": true},
+    {"query": "run it for real before you commit", "should_trigger": true},
+    {"query": "rename the config key to retry_limit everywhere and put it up for review", "should_trigger": true},
+    {"query": "fix the typo in the README and commit directly to main", "should_trigger": false},
+    {"query": "add the missing unit tests for parseDuration, no code changes", "should_trigger": false},
+    {"query": "can you improve this commit message: 'fixed stuff'", "should_trigger": false},
+    {"query": "what's left on PR 41?", "should_trigger": false},
+    {"query": "check my last two commits for bugs before I push", "should_trigger": false},
+    {"query": "explain how the export pipeline works", "should_trigger": false}
+  ]
+}

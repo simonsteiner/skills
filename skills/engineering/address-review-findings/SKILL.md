@@ -33,13 +33,14 @@ Never switch the main checkout: another session may be using it. When the curren
 
 ```bash
 git fetch --quiet --prune origin && git fetch --quiet origin "pull/<n>/head"   # brings a fork's head too
-tmp="$(mktemp -d)"; git worktree add --quiet --detach "$tmp/pr-<n>" <headRefOid> && echo "$tmp/pr-<n>"
+tmp="$(mktemp -d)"; git -c core.hooksPath=/dev/null worktree add --quiet --detach "$tmp/pr-<n>" <headRefOid> && echo "$tmp/pr-<n>"
 ```
 
 Shell variables don't survive between tool calls, so write the printed path into every later command literally, never `$wt`: an empty variable makes `cd "$wt"` a silent no-op, and the push that follows sends the main checkout's HEAD. Run every command for that PR from that path, and push with `push-once.sh` below (a fork's PR, `isCrossRepository`, passes the fork's URL as its remote, which needs "allow edits by maintainers"). A rejected push (exit 3) means the branch moved: `git fetch origin && git merge --no-edit origin/<headRefName>` (a fork's PR has no `origin/<headRefName>`: `git fetch origin "pull/<n>/head" && git merge --no-edit FETCH_HEAD`), rerun the checks, and run `push-once.sh` again with the count it names, one higher for that merge. Any other failed push exits 4 (a login, a URL, a hook, a protected branch): fix what it prints and rerun with the same count, without merging. Once the stack's fixes are carried up, `git worktree remove --force <path> && rmdir <its parent>`.
 
 A fresh worktree has no gitignored inputs (`.env`, `node_modules`, data). Install or copy what a check needs (never symlink it in, or the link gets committed) or name the check as not run. A running dev server serves the main checkout, not the worktree.
 
+- **A PR from someone else's fork is read, not run** (`isCrossRepository`, and neither `headRepositoryOwner.login` nor `author.login` is `gh api user --jq .login`). Fixing it runs its tests and hooks on this machine, with the user's files and keys in reach; the checkout above switches hooks off for the same reason. Triage it by reading, change and post nothing, and report the verdicts, unless the user says to run that PR's code. In a stack, the carry-up (Step 4) stops below it; say so in the report.
 - **Never `git stash`.** The stash is shared by every worktree; a pop can take another session's work.
 - **Delete only exact paths you created** (`mktemp` for scratch files too). Never by pattern: not `rm -rf /tmp/tmp.*`, not a loop over `git worktree list` matching a prefix.
 - **Don't pipe a command whose exit status matters (`git`, `gh`, this skill's scripts) into `| tail`, `| head` or `| wc -l`.** The pipe reports the last command's status, so a failure reads as success or as "0 threads". Capture first, then trim or count: `out="$(<command>)" && printf '%s\n' "$out" | wc -l`.
@@ -59,7 +60,7 @@ A fresh worktree has no gitignored inputs (`.env`, `node_modules`, data). Instal
 ## Step 1: Pull the PR and its unresolved threads
 
 ```bash
-gh pr view <n> --json number,title,url,headRefName,baseRefName,state,reviewDecision,isDraft
+gh pr view <n> --json number,title,url,headRefName,headRefOid,baseRefName,state,reviewDecision,isDraft,isCrossRepository,headRepositoryOwner,author
 gh pr view <n> --comments   # review summaries and issue comments: the prose around the threads
 ```
 
@@ -122,7 +123,8 @@ A *deferred* reply names the trigger and what it fails, so the reviewer can push
 
 - Fix **what the comment is about**, not only the line it hangs on. A comment on one duplicated block usually implicates the others.
 - Group into the smallest coherent commits: one concern each, not one commit per thread and not one commit for everything.
-- Run whatever the repo runs (tests, linters, type checks). A review fix that breaks the build is a worse finding than the one it closed.
+- When the PR's fixes change what the code does, call the Skill tool with "verify" once, after the last of them and before the push.
+- Then run whatever the repo runs (tests, linters, type checks). A review fix that breaks the build is a worse finding than the one it closed.
 - Call the Skill tool with "conventional-commit" to commit, without pushing: Step 4 pushes the PR's commits together. Say what changed and why, referencing the reviewer's point, never a bare "address feedback".
 - Stay inside the review's scope. A review is not a mandate to refactor what nobody commented on.
 
@@ -158,7 +160,7 @@ A conflict here is the upper PR's code meeting the fix: resolve it on the upper 
 
 ## Step 5: Report
 
-The report is the whole of the user's involvement, so it carries what a checkpoint would have: per PR, one line per thread (reviewer, file, verdict, and the commit or the reason it's still open), then what was left unaddressed and why. List the *deferred* findings together as follow-ups, one line each with the trigger and its thread, so the user can file an issue or overrule the call. Link the pushed commits so any verdict can be overruled from the diff. Name any PR that had no review at all. Before reporting, `git worktree list` shows none of the worktrees you created.
+The report is the whole of the user's involvement, so it carries what a checkpoint would have: per PR, one line per thread (reviewer, file, verdict, and the commit or the reason it's still open), then what was left unaddressed and why, and what "verify" couldn't run. List the *deferred* findings together as follow-ups, one line each with the trigger and its thread, so the user can file an issue or overrule the call. Link the pushed commits so any verdict can be overruled from the diff. Name any PR that had no review at all. Before reporting, `git worktree list` shows none of the worktrees you created.
 
 **Every *needs a decision* and *disagree* thread gets spelled out in the report**, not just pointed at; the user should be able to decide without opening GitHub:
 
