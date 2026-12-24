@@ -1,5 +1,13 @@
 # simonsteiner-skills
 
+## 1.25.0
+
+### Minor Changes
+
+- [#120](https://github.com/simonsteiner/skills/pull/120) [`6bb42c2`](https://github.com/simonsteiner/skills/commit/6bb42c2e8aee29185733986d7a4e06708c0ef260) Thanks [@simonsteiner](https://github.com/simonsteiner)! - `docs-refactor` gives the owner's principles a home: `docs/PRODUCT.md`, `docs/DESIGN.md` and `docs/threat-model.md`, each only where the project needs it. It collects what the docs already say, keeps an existing doc that does the job, asks about gaps in one round, and never derives a principle from the code. `frontend-craft` reads the product and design docs, also from `docs/`. `review-prs` holds a change against all three, and reads every rule from the base branch, so a PR can't loosen the rules it's reviewed by.
+
+- [#119](https://github.com/simonsteiner/skills/pull/119) [`e65439d`](https://github.com/simonsteiner/skills/commit/e65439d3efcb501f68834da83c16745d0164ca44) Thanks [@simonsteiner](https://github.com/simonsteiner)! - New skill `verify`: before a change to what the code does is committed, the agent runs the real program, site or script, tries to break it, and says what it saw. It finds the launch steps in the repo's `AGENTS.md` and `docs/setup.md`, and stays off live services. `pr-body` uses the result as evidence, `review-prs` runs it on PRs that change behaviour, and `address-review-findings` runs it before pushing fixes that do. Installed as a personal or project skill, it replaces Claude Code's bundled `/verify` and runs before commits; a personal copy also hides a project's own `verify` skill, so it reads that one first. A plugin install does neither. Code from a PR that comes from someone else's fork is no longer run: `verify`, `review-prs` and `address-review-findings` read it and report, unless you say to run it.
+
 ## 1.24.1
 
 ### Patch Changes
