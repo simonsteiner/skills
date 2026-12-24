@@ -94,7 +94,7 @@ A thread that points at a screenshot or recording (`github.com/user-attachments/
 |---------|---------|--------------|
 | fix | the reviewer is right | change the code |
 | already fixed | a later commit resolved it | verify it really did, then reply with the commit |
-| stale | thread is outdated and the code no longer exists in that form | reply explaining what replaced it |
+| stale | thread is outdated and the code no longer exists in that form | reply explaining what replaced it; a bot's thread is resolved, a human's stays open |
 | needs a decision | a trade-off or a scope question that isn't yours to settle | reply with the question, leave the thread open, keep going |
 | deferred | the reviewer is right, but the weighing below says not in this PR | reply with what it fails; a bot's thread is resolved, a human's stays open |
 | disagree | the suggestion is wrong or would break something | reply with the reasoning, leave the thread open |
@@ -143,9 +143,9 @@ Fixed in abc1234: the export now …
 BODY
 ```
 
-`--resolve` only when the thread was actually addressed. The script refuses an empty body, so nothing gets resolved silently.
+`--resolve` only when the thread was actually addressed, or for a bot's *deferred* or *stale* one. The script refuses an empty body, so nothing gets resolved silently.
 
-A reply says what changed and where (the commit SHA or the new symbol name), not "done". Resolve only threads you fixed or proved already fixed, plus a bot's *deferred* thread with its reason in the reply. Threads left open are the record of what still needs the reviewer.
+A reply says what changed and where (the commit SHA or the new symbol name), not "done". Resolve only threads you fixed or proved already fixed, plus a bot's *deferred* or *stale* thread with its reason in the reply. Threads left open are the record of what still needs the reviewer.
 
 **In a stack, carry the fixes up** before moving to the next PR. Merge each branch into the one stacked on it, bottom-up: merge, not rebase, so reviewers of the upper PRs don't lose their place. Don't push the merge on its own: the upper PR's own fixes go on top of it, and its Step 4 pushes the merge and those fixes together. A merge pushed alone is one more bot review of code the lower PR's review already covered. An upper PR with nothing of its own to fix still pushes the merge, with `push-once.sh` and a count of 1, so the PR above it can merge it as pushed. Each layer pushes once:
 
