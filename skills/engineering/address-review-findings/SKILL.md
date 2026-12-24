@@ -122,7 +122,8 @@ A *deferred* reply names the trigger and what it fails, so the reviewer can push
 
 - Fix **what the comment is about**, not only the line it hangs on. A comment on one duplicated block usually implicates the others.
 - Group into the smallest coherent commits: one concern each, not one commit per thread and not one commit for everything.
-- Run whatever the repo runs (tests, linters, type checks). A review fix that breaks the build is a worse finding than the one it closed. When the PR's fixes change what the code does, call the Skill tool with "verify" once, after the last of them and before the push.
+- When the PR's fixes change what the code does, call the Skill tool with "verify" once, after the last of them and before the push.
+- Then run whatever the repo runs (tests, linters, type checks). A review fix that breaks the build is a worse finding than the one it closed.
 - Call the Skill tool with "conventional-commit" to commit, without pushing: Step 4 pushes the PR's commits together. Say what changed and why, referencing the reviewer's point, never a bare "address feedback".
 - Stay inside the review's scope. A review is not a mandate to refactor what nobody commented on.
 

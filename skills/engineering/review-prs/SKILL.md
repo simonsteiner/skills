@@ -69,7 +69,7 @@ Local mode: pin `git diff <fixed-point>...HEAD`, confirm the ref resolves and th
 
 Read the changed files whole, run the repo's checks (tests, lint, type check, what CI runs) and read the PR's checks on the forge (*Read a PR*, forge guide; a failure the diff caused, local or in CI, is a finding in this review, not a follow-up), then read [LENSES.md](LENSES.md) and review on three axes: **Correctness**, **Standards**, **Spec**. On a re-review, review only `<reviewed-oid>..<head>` and read the existing human threads first so you don't repeat one.
 
-**Run the change.** When the diff changes what the code does, call the Skill tool with "verify" in the PR's worktree; in Local mode, in a detached worktree at `HEAD`, so nothing it regenerates lands in the checkout. It only reports here: what breaks is a finding to weigh like any other, and what couldn't be run goes in the summary as not checked. A `verify` recipe the diff changes is reviewed as part of the diff; the run follows the base's.
+**Run the change.** When the diff changes what the code does, call the Skill tool with "verify" in the PR's worktree; in Local mode, in a detached worktree at `HEAD`, so nothing it regenerates lands in the checkout. It only reports here: what breaks is a finding to weigh like any other, and what couldn't be run goes in the summary as not checked. The launch steps come from the base; ones the diff changes are reviewed as part of the diff before the run uses them. Keep the run to a sample: don't regenerate every committed artifact or re-run a whole data pipeline to check outputs; a claim only a re-run could verify goes in the summary as not checked.
 
 **Outside findings (PR mode).** What other tools already flagged on the PR gets fixed in the same pass, so collect it yourself, not through a sub-agent, and only **after** your own review, so it can't anchor it:
 
@@ -81,8 +81,6 @@ Each source's commands are in *Outside findings* (forge guide).
 - **Other failed checks** with a reason but no annotation (a coverage gate, a security scanner's comment).
 
 Each one is a candidate finding like your own: verify it, keep it only if the PR introduced it, weigh it as below, and give it the severity it deserves rather than the tool's. One on a line the diff doesn't touch goes in the summary, not fixed here. Don't change an issue's status in SonarQube or dismiss an alert; a fix that lands closes it on the next analysis, and a wrong one is the user's call to dismiss.
-
-Keep that run to a sample: don't regenerate every committed artifact or re-run a whole data pipeline to check outputs; a claim only a re-run could verify goes in the summary as not checked.
 
 **Called partway through a thread** (Step 1) → each PR, or in Local mode the local diff, is reviewed by a fresh sub-agent, even a single one: that thread already knows what the code was *meant* to do and reads the intent into the diff. When verifying its findings, check only that each trigger holds in the code; never drop one because the thread knows what was intended, since code that doesn't do what was intended is the finding. No sub-agent tool → review it yourself, writing the Spec paraphrase from the code before rereading anything the thread said, and say in the report that the review ran in the thread's context. A thread opened for the review reviews in its own context. Several PRs may also be reviewed in parallel by sub-agents. Brief, model and wait for every review sub-agent as *Review sub-agents* in [THREADS.md](THREADS.md) says.
 
@@ -102,7 +100,7 @@ No findings → still post the summary, so the PR stops reading as unreviewed. C
 
 **PR mode:** fix every posted finding and every bot thread you confirmed, and reply to the ones you deferred or disagree with: fix and resolve (forge guide). A finding you posted as the user's call (*Weigh and disagree*, [LENSES.md](LENSES.md)) waits for their answer, its thread open. A stack is fixed one layer at a time, bottom-up, each layer's fixes carried up before the next starts; never in parallel. Expect the verdict **fix** nearly every time for what survived Step 2's weighing; if re-reading shows a finding was wrong, reply saying so with evidence a reader can check (*Weigh and disagree*). A thread you disagree with, your own or a bot's, gets a reply with the reason and stays open for the user to close. Once a PR's fixes are pushed, record them in your review summary: a `Fixed: <sha> …` line after its `Range:` line, listing the fix commits (*Record fixes*, forge guide). Then re-read the PR's title and body: a fix that changed what they describe → call the Skill tool with "pr-body" and update both.
 
-**Local mode:** fix each real finding and run the repo's checks. When the fixes change what the code does, call the Skill tool with "verify" once, after the last of them. Then call the Skill tool with "conventional-commit" to commit.
+**Local mode:** fix each real finding. When the fixes change what the code does, call the Skill tool with "verify" once, after the last of them. Run the repo's checks last, then call the Skill tool with "conventional-commit" to commit.
 
 ## Step 5: Report
 
