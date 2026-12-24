@@ -2,7 +2,7 @@
 (docs/adr/0008-own-test-review-beside-arch-review.md). This guards the parts that
 must not drift apart: the status values, the reconcile command, the shared
 loose-ends checks, how a Ship phase ends (its approval bar's rule and hand-back included),
-which model its review runs on, and that a `blocked` row
+which model its review runs on, how sub-agents trim test output, and that a `blocked` row
 stops its candidate.
 
     uv run --locked --no-build python3 -m unittest discover -s tests -t .
@@ -100,6 +100,13 @@ class ReviewSkillsAgreeTest(unittest.TestCase):
         self.assertEqual(exceptions["arch-review"], exceptions["test-review"])
         self.assertEqual(rules["arch-review"], rules["test-review"])
         self.assertIn("**Model.**", read("review-prs", "THREADS.md"))
+
+    def test_trimmed_output_keeps_the_commands_exit_status(self):
+        trims = {s: re.search(r"Trim the output of [^;]*;[^;]*;", section(read(s, "SKILL.md"), "Context rules")) for s in SKILLS}
+        for skill, trim in trims.items():
+            self.assertIsNotNone(trim, skill)
+            self.assertIn("`set -o pipefail; ", trim.group(0), skill)
+        self.assertEqual(trims["arch-review"].group(0), trims["test-review"].group(0))
 
     def test_approval_bar_frames_its_checks_the_same_way(self):
         # The checks themselves differ (structural vs test smells); the rule around them doesn't.

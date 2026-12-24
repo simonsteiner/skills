@@ -92,7 +92,7 @@ Put these in every brief:
 
 - Read the overview's `README.md` and your candidate's card file (a batch of smaller findings: their `S` entries, in the overview or `smaller-findings.md`), nothing else in the report (in an older single-file report: `grep -n` the Status table and your candidate's heading, then read those ranges).
 - Read files in ranges (`grep -n`, then `sed -n` or `Read` with offset/limit); never a whole test file or a whole module you aren't rewriting.
-- Trim command output: `… 2>&1 | tail -40` for tests, lint, and typecheck; `git diff --stat` before any full diff.
+- Trim the output of tests, lint, and typecheck with `set -o pipefail; … 2>&1 | tail -40` (a bare pipe reports `tail`'s exit status, so a failure reads as a pass); `git diff --stat` before any full diff.
 - Don't re-read what you already hold; keep notes in the report or the commit, not in the conversation.
 
 ---

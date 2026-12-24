@@ -119,7 +119,7 @@ Put these in every brief:
 
 - Read the report's `README.md` and your candidate's card, nothing else in the report.
 - Read files in ranges (`grep -n`, then `sed -n` or `Read` with offset/limit); never a whole test file or a whole module.
-- Run the narrowest test command that answers the question (one file, one test), and the full suite once at the end. Trim output: `… 2>&1 | tail -40`; `git diff --stat` before any full diff.
+- Run the narrowest test command that answers the question (one file, one test), and the full suite once at the end. Trim the output of tests, lint, and typecheck with `set -o pipefail; … 2>&1 | tail -40` (a bare pipe reports `tail`'s exit status, so a failure reads as a pass); `git diff --stat` before any full diff.
 - Keep notes in the card or the commit, not in the conversation.
 
 ---
