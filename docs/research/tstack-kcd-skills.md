@@ -13,7 +13,7 @@ What [t3dotgg/tstack](https://github.com/t3dotgg/tstack) (at `7de017b`, 2026-10-
 
 | Skill | Verdict | Why |
 |---|---|---|
-| `babysit-pr` | **Curate** | Fills the gap above. Waits with `watch_pull_request` in T3 Code, and elsewhere with a bundled `pr-wait` script: one line per event, a lock against a second watcher, state kept across restarts, a REST fallback when GraphQL's rate limit is used up. Pushes back on review fixes that grow the PR. |
+| `babysit-pr` | **Curate** (2026-12-24: dropped, see [Next](#next)) | Fills the gap above. Waits with `watch_pull_request` in T3 Code, and elsewhere with a bundled `pr-wait` script: one line per event, a lock against a second watcher, state kept across restarts, a REST fallback when GraphQL's rate limit is used up. Pushes back on review fixes that grow the PR. |
 | `modernize` | **Curate** | Rebases an old PR after deciding MODERNIZE, REWORK or CLOSE; `--force-with-lease` and `git range-diff`. Nothing here overlaps it. |
 | `full-send` / `full-stop` | **Adapt into an owned skill** | The proof rules, merge gate, and when-to-ask-the-user rules are strong. But they call `file-pr` and `sol-loop`, so curating them would route around `pr-body` and `review-prs`. An owned "ship it" skill could chain `pr-body` → `review-prs` → `babysit-pr`, recorded in an ADR like 0004, 0005 and 0007. |
 | `leaving-pr-comments` | **Open question** | Puts a "🤖 <model> responding on behalf of <user>" note above every agent-posted comment. It's model-invoked on any GitHub comment, so it would also change how `review-prs` and `address-review-findings` comments look. `babysit-pr` and `modernize` mention it; without it that's a harmless reference to nothing. |
@@ -40,6 +40,6 @@ The test-expectation rule from `ship-pr` and `autopilot` went into `review-prs`'
 
 ## Next
 
-1. Curate `babysit-pr` and `modernize` from `t3dotgg/tstack` in `third-party/skills.json`, with the rest of tstack listed under `archived` with these reasons.
+1. Curate `modernize` (and `babysit-pr`; 2026-12-24: dropped, Claude Code's `/steward` and T3 Code's PR watch cover it) from `t3dotgg/tstack` in `third-party/skills.json`, with the rest of tstack listed under `archived` with these reasons.
 2. Decide on `leaving-pr-comments`.
 3. Write the owned ship-it skill from `full-send` / `full-stop`, with an ADR. (2026-12-24: ruled out, see [`.out-of-scope/ship-skill.md`](../../.out-of-scope/ship-skill.md).)
