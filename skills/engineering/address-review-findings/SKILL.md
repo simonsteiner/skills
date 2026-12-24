@@ -54,7 +54,7 @@ A fresh worktree has no gitignored inputs (`.env`, `node_modules`, data). Instal
 
   `<start>` is the PR's head before your work, `<headRefOid>`. `<commits you made>` counts your commits on the PR's branch since then. A carry-up merge (Step 4) counts as one, and the lower layer's commits it brings in don't. A rejected push is the one exception to pushing once (Step 0).
 - **When a PR under fix changes this skill**, the installed skill may be a link into that repo, so its scripts change as fixes land. Copy them first and run them from the printed path: `d="$(mktemp -d)" && cp -r <skill-dir>/scripts "$d" && echo "$d/scripts"`; delete that folder with the worktrees.
-- **Never rewrite pushed history**, even to remove commits a run pushed by mistake: undo them with `git revert`, or stop and report what landed. Force-push only when the user asks for it, then fix every reply that cites a dropped SHA.
+- **Never rewrite pushed history** (reviewers lose their place), even to remove commits a run pushed by mistake: undo them with `git revert`, or stop and report what landed. Force-push only when the user asks for it, then fix every reply that cites a dropped SHA.
 
 ---
 
@@ -172,7 +172,7 @@ The report is the whole of the user's involvement, so it carries what a checkpoi
 
 A line like "one thread is waiting on your decision" with no question in it is the report failing at its one job.
 
-Merging is not part of this skill. If the user asked to merge as well, finish the report first, then merge only PRs with no open threads and green checks, and in a stack, retarget the next PR to the default branch (`gh pr edit <next> --base <default>`) **before** merging its base with `--delete-branch`, or GitHub closes the next PR instead of retargeting it.
+Merging is not part of this skill. If the user asked to merge as well, finish the report first, then merge only PRs with no open threads and green checks; for a stack, read *Merging a stack* in [STACKS.md](STACKS.md) first.
 
 ---
 
@@ -182,4 +182,3 @@ Merging is not part of this skill. If the user asked to merge as well, finish th
 - The reviewer's diagnosis can be wrong while the symptom is real; fix the cause you find, and say so in the reply.
 - Two comments that contradict each other are a question for the thread, not a coin flip; ask it there and leave the thread open.
 - An outdated thread that looks fixed often isn't; the code moved, and the bug moved with it.
-- Don't rewrite history on a branch under review: reviewers lose their place. Add commits.

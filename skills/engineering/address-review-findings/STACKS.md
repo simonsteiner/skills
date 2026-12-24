@@ -11,3 +11,7 @@ cd <upper PR's worktree path> && git fetch origin && git merge --no-edit "origin
 The upper PR has no worktree yet on its first carry: create it with the Step 0 recipe and reuse it for that PR's own Steps 1-4. Merge the lower layer as pushed (`origin/…`, or `FETCH_HEAD` after `git fetch origin "pull/<lower-n>/head"` when it's a fork's PR), not a local branch another worktree may hold at an older commit.
 
 A conflict here is the upper PR's code meeting the fix: resolve it on the upper branch by editing the conflicted files, keeping both intents (never `git checkout <rev> -- <path>`, which silently drops one side), commit the merge on its own, and run the checks again.
+
+## Merging a stack
+
+Only when the user asked to merge. Retarget the next PR to the default branch (`gh pr edit <next> --base <default>`) **before** merging its base with `--delete-branch`, or GitHub closes the next PR instead of retargeting it.
