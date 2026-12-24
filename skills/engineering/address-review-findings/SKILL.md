@@ -181,4 +181,3 @@ Merging is not part of this skill. If the user asked to merge as well, finish th
 - One thread, one decision. Never bulk-resolve.
 - The reviewer's diagnosis can be wrong while the symptom is real; fix the cause you find, and say so in the reply.
 - Two comments that contradict each other are a question for the thread, not a coin flip; ask it there and leave the thread open.
-- An outdated thread that looks fixed often isn't; the code moved, and the bug moved with it.
