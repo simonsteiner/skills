@@ -69,6 +69,8 @@ Local mode: pin `git diff <fixed-point>...HEAD`, confirm the ref resolves and th
 
 Read the changed files whole, run the repo's checks (tests, lint, type check, what CI runs) and read the PR's checks on the forge (*Read a PR*, forge guide; a failure the diff caused, local or in CI, is a finding in this review, not a follow-up), then read [LENSES.md](LENSES.md) and review on three axes: **Correctness**, **Standards**, **Spec**. On a re-review, review only `<reviewed-oid>..<head>` and read the existing human threads first so you don't repeat one.
 
+**Run the change.** When the diff changes what the code does, call the Skill tool with "verify" in the PR's worktree (Local mode: the checkout). What breaks is a finding to weigh like any other, not something to fix yet, and what couldn't be run goes in the summary as not checked.
+
 **Outside findings (PR mode).** What other tools already flagged on the PR gets fixed in the same pass, so collect it yourself, not through a sub-agent, and only **after** your own review, so it can't anchor it:
 
 Each source's commands are in *Outside findings* (forge guide).

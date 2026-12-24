@@ -94,6 +94,8 @@ Pick the smallest view that makes the change clear, and put each decision's reas
 
 Screenshots for visual changes, when the environment can take them; call the Skill tool with "attach-media" to embed local captures. Otherwise execution: commands, outputs, tests, measurements. Never a vague "tested locally".
 
+For a fix, feature or refactor, use what running the change showed in this session. It hasn't been run since the behaviour last changed → call the Skill tool with "verify" first. What it couldn't run goes in as not verified, with the reason.
+
 **Fix: before → after**, the same input both times:
 
 ```markdown
