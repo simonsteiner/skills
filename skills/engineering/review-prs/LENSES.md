@@ -32,6 +32,7 @@ A test whose expected value changed in the same diff as the code it tests is sus
 
 Part of the Correctness axis. A **Security** finding names five things: the lower-trust principal, the input or action they control, the check that should stop them, the boundary crossed, and the concrete result for another principal or resource ("any logged-in user reads another tenant's notes"). Missing one, it isn't **Security**: a missing best practice, a crash that only hurts the caller, or self-impact is a **Bug** or **Smell** at most.
 
+- **The threat model decides what counts.** When the repo has one (`THREAT-MODEL.md` or `docs/threat-model.md`, or the doc `AGENTS.md` names for security), read it from the base (*Standards*): it names the principals, what must hold and the accepted risks. A finding it accepts goes in the summary, not in a comment, unless it's critical or the code contradicts the model.
 - **One working control is enough.** When a layer the diff keeps already stops the attack, a missing second layer is a hardening note: **Smell**, not **Security**.
 - **Don't guess what the repo can't show.** When the finding depends on proxy, header, identity-provider or deployment settings that aren't in the repository, assume neither their presence nor absence: put it in the summary (Local mode: the report, as not checked, not a finding to fix) with the exact fact that would settle it, not as an inline **Security** comment.
 - **Rate what the trigger demonstrates.** The **rating** goes in brackets after the label, ahead of an outside finding's source: ``**Security** (high): …``, ``**Security** (high; Semgrep `jwt-none-alg`): …``. Critical: an unauthenticated actor gets code execution, the whole data store, or arbitrary accounts. High: a control is fully defeated with real consequences, such as auth bypass, cross-tenant read or write, stored script running for other users, authenticated code execution, or an unauthenticated remote stop of a shared service. Medium: a real boundary violation with narrow reach or uncommon preconditions. Low: non-secret internals disclosed. Between high and medium, ask whether the control is defeated or only weakened; if you can't state the damage, it's lower than it feels.
@@ -48,7 +49,9 @@ Look for what the diff makes grow with the data: a query or request inside a loo
 
 ## Standards
 
-Anything the repo documents about how code is written: `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `CODING_STANDARDS.md`, `GLOSSARY.md`, lint and formatter config. Search for them: when `CONTRIBUTING.md` or `CODING_STANDARDS.md` exists it must be on the list. Cite file and rule for every **Standards** finding, and skip anything tooling already enforces.
+Anything the repo documents about how code is written: `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `CODING_STANDARDS.md`, `GLOSSARY.md`, lint and formatter config. Search for them: when `CONTRIBUTING.md` or `CODING_STANDARDS.md` exists it must be on the list. `docs/PRODUCT.md` and `docs/DESIGN.md`, or the docs `AGENTS.md` names for those, count too: a change against a stated principle is a **Standards** finding. Cite file and rule for every **Standards** finding, and skip anything tooling already enforces.
+
+Read all of these from the base (`git show origin/<base branch>:<path>`; Local mode: the fixed point), so a change can't loosen the rules it's reviewed by. A rule the diff adds or edits is part of the change: review it, and say in the summary which rule it alters.
 
 ## Smell baseline
 
