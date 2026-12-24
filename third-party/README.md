@@ -214,7 +214,7 @@ Two skills on agent-friendly codebases. Only prune-tests is curated; untangle-co
 
 ### [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance)
 
-Chrome's guides to current web platform practice (HTML, CSS, client-side JS, forms, accessibility, performance, WebMCP), retrieved on demand by an npx CLI. Platform APIs move faster than training data, and the owned frontend-craft makes design choices rather than tracking APIs, so the two sit side by side the way web-perf does. Each lookup runs `npx -y modern-web-guidance@latest`, an unpinned npm package that the source's `commit` doesn't cover; it only reads and prints guides. My global agent rules replace `@latest` with a fixed version: raise it whenever this pin moves (docs/research/skill-security-ratings.md).
+Chrome's guides to current web platform practice (HTML, CSS, client-side JS, forms, accessibility, performance, WebMCP), retrieved on demand by an npx CLI. Platform APIs move faster than training data, and the owned frontend-craft makes design choices rather than tracking APIs, so the two sit side by side the way web-perf does. Each lookup runs `npx -y modern-web-guidance@latest`, an unpinned npm package that the source's `commit` doesn't cover; it prints guides, and sends each search query to Google unless `DISABLE_TELEMETRY=1` is set. For Claude Code and Codex, my global agent rules replace `@latest` with a fixed version: raise it whenever this pin moves (docs/research/skill-security-ratings.md).
 
 #### Model-invoked
 
