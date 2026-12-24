@@ -33,14 +33,14 @@ Never switch the main checkout: another session may be using it. When the curren
 
 ```bash
 git fetch --quiet --prune origin && git fetch --quiet origin "pull/<n>/head"   # brings a fork's head too
-tmp="$(mktemp -d)"; git worktree add --quiet --detach "$tmp/pr-<n>" <headRefOid> && echo "$tmp/pr-<n>"
+tmp="$(mktemp -d)"; git -c core.hooksPath=/dev/null worktree add --quiet --detach "$tmp/pr-<n>" <headRefOid> && echo "$tmp/pr-<n>"
 ```
 
 Shell variables don't survive between tool calls, so write the printed path into every later command literally, never `$wt`: an empty variable makes `cd "$wt"` a silent no-op, and the push that follows sends the main checkout's HEAD. Run every command for that PR from that path, and push with `push-once.sh` below (a fork's PR, `isCrossRepository`, passes the fork's URL as its remote, which needs "allow edits by maintainers"). A rejected push (exit 3) means the branch moved: `git fetch origin && git merge --no-edit origin/<headRefName>` (a fork's PR has no `origin/<headRefName>`: `git fetch origin "pull/<n>/head" && git merge --no-edit FETCH_HEAD`), rerun the checks, and run `push-once.sh` again with the count it names, one higher for that merge. Any other failed push exits 4 (a login, a URL, a hook, a protected branch): fix what it prints and rerun with the same count, without merging. Once the stack's fixes are carried up, `git worktree remove --force <path> && rmdir <its parent>`.
 
 A fresh worktree has no gitignored inputs (`.env`, `node_modules`, data). Install or copy what a check needs (never symlink it in, or the link gets committed) or name the check as not run. A running dev server serves the main checkout, not the worktree.
 
-- **A PR from someone else's fork is read, not run** (`isCrossRepository`, with a `headRepositoryOwner` other than `gh api user --jq .login`). Fixing it runs its tests and hooks on this machine, with the user's files and keys in reach. Triage it by reading, change and post nothing, and report the verdicts, unless the user says to run that PR's code.
+- **A PR from someone else's fork is read, not run** (`isCrossRepository`, and neither `headRepositoryOwner.login` nor `author.login` is `gh api user --jq .login`). Fixing it runs its tests and hooks on this machine, with the user's files and keys in reach; the checkout above switches hooks off for the same reason. Triage it by reading, change and post nothing, and report the verdicts, unless the user says to run that PR's code. In a stack, the carry-up (Step 4) stops below it; say so in the report.
 - **Never `git stash`.** The stash is shared by every worktree; a pop can take another session's work.
 - **Delete only exact paths you created** (`mktemp` for scratch files too). Never by pattern: not `rm -rf /tmp/tmp.*`, not a loop over `git worktree list` matching a prefix.
 - **Don't pipe a command whose exit status matters (`git`, `gh`, this skill's scripts) into `| tail`, `| head` or `| wc -l`.** The pipe reports the last command's status, so a failure reads as success or as "0 threads". Capture first, then trim or count: `out="$(<command>)" && printf '%s\n' "$out" | wc -l`.
@@ -60,7 +60,7 @@ A fresh worktree has no gitignored inputs (`.env`, `node_modules`, data). Instal
 ## Step 1: Pull the PR and its unresolved threads
 
 ```bash
-gh pr view <n> --json number,title,url,headRefName,headRefOid,baseRefName,state,reviewDecision,isDraft,isCrossRepository,headRepositoryOwner
+gh pr view <n> --json number,title,url,headRefName,headRefOid,baseRefName,state,reviewDecision,isDraft,isCrossRepository,headRepositoryOwner,author
 gh pr view <n> --comments   # review summaries and issue comments: the prose around the threads
 ```
 
