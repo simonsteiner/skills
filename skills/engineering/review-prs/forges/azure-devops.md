@@ -115,16 +115,16 @@ address-review-findings works only on GitHub, so do its loop here yourself, with
 
 1. Remove the review worktree and fix in a fresh one at `<head-oid>`, made as in *Read a PR*: running the change may have left regenerated files in the old one. A layer that already got its fresh worktree from step 5 keeps it: the carried-up merge exists only there. A delegate's worktree and branch go now too: T3 doesn't remove them (THREADS.md, *Worktree*). Each posted finding and each bot thread you confirmed gets a fix, after the weighing in LENSES.md (*Weigh and disagree*), except a finding you posted as the user's call, which waits for their answer. When the fixes change what the code does, call the Skill tool with "verify" once, after the last of them. Then run the repo's checks again.
 2. Call the Skill tool with "conventional-commit" to commit. Then push once with `git push origin HEAD:<source branch>`, after the PR's last commit: each push starts another bot review. A PR from a fork (`forkSource` set) pushes to `forkSource.repository.remoteUrl` instead; when that isn't writable, say so, leave its threads open, and stop fixing that PR.
-3. Per thread (yours and the bots' you confirmed, deferred or disagree with), reply, and resolve only when a fix landed or for a bot's deferred thread, with the reason in the reply:
+3. Per thread (yours and the bots' you confirmed, deferred or disagree with), reply, and resolve only when a fix landed or for a bot's deferred or stale thread (*stale*: the code is gone and the problem went with it), with the reason in the reply:
 
    ```bash
    # reply: {"parentCommentId": 1, "commentType": 1, "content": "Fixed in abc1234: …"}
    az devops invoke <thread-route> threadId=<thread-id> --resource pullRequestThreadComments --http-method POST --in-file <file> -o json
-   # resolve: {"status": "fixed"} when a fix landed, {"status": "closed"} for a bot's deferred thread
+   # resolve: {"status": "fixed"} when a fix landed, {"status": "closed"} for a bot's deferred or stale thread
    az devops invoke <thread-route> threadId=<thread-id> --resource pullRequestThreads --http-method PATCH --in-file <file> -o json
    ```
 
-   (`threadId=` joins the other `--route-parameters`.) A thread you disagree with gets a reply and stays `active`, and so do a human's deferred thread and a finding left as the user's call.
+   (`threadId=` joins the other `--route-parameters`.) A thread you disagree with gets a reply and stays `active`, and so do a human's deferred or stale thread and a finding left as the user's call.
 4. Record the fix commits (*Record fixes*).
 5. In a stack, carry the fixes up before the next layer starts: make the next layer's fresh worktree as in step 1, and merge the layer as pushed into it; merge, not rebase. The carry-up stops below a PR from someone else's fork; say so in the report. Don't push the merge yet: it goes out in that layer's own step 2 push, with its fixes. A layer with nothing to fix pushes the merge alone.
 6. Remove the worktree once the PR's fixes are pushed and carried up: `git worktree remove --force <path> && rmdir <its parent>`.

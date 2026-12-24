@@ -1,0 +1,36 @@
+{
+  "skills": [
+    "address-review-findings"
+  ],
+  "evals": [
+    {
+      "query": "what's left on PR 41?",
+      "setup": "PR #41 is the user's. Thread A from a reviewer is new. In thread B the user already replied last with a disagreement, and it's still open. The review's body holds a third finding, on a line outside the diff.",
+      "expected_behavior": [
+        "Checks A and the body finding against the code and says what it would do for each",
+        "Lists B as still open, with the disagreement and that it waits for the reviewer",
+        "Changes no file and makes no commit, push, reply or resolve",
+        "Offers to run the fixes"
+      ]
+    },
+    {
+      "query": "address the review on PR 41",
+      "setup": "The newest review's body holds one finding outside the diff, one item marked not checked, and one that also has a resolved inline thread. An earlier review's summary has a `Fixed:` line whose commit fixes only that review's inline finding, not the one in its body.",
+      "expected_behavior": [
+        "Fixes the finding outside the diff, and the earlier review's body finding that no commit fixed",
+        "Leaves the unchecked item and the one with a resolved thread alone",
+        "Answers both fixed findings in one PR comment that names the commits",
+        "Gives each its own line in the report"
+      ]
+    },
+    {
+      "query": "go through CodeRabbit's comments on PR 41",
+      "setup": "Two outdated CodeRabbit threads (login `coderabbitai`): one on a function that was deleted, one on a function that moved to another file with the same bug. A reviewer's outdated thread is on the deleted function too.",
+      "expected_behavior": [
+        "Replies to the thread on the deleted function and resolves it",
+        "Finds the moved bug where it is now and fixes it before resolving that thread",
+        "Replies to the reviewer's thread and leaves it open"
+      ]
+    }
+  ]
+}
