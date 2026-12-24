@@ -4,7 +4,7 @@ Decide what a feature or surface should be and how it should look, and stop at a
 
 ## 1. Ask, once
 
-Read what's already true first, as SKILL.md says: the `DESIGN.md` if there is one, the tokens and components, and the screens the feature sits beside. Then ask the two or three questions whose answers most change the result, in one round, with the structured question tool when there is one:
+Read what's already true first, as SKILL.md says: the design and product docs if there are any, the tokens and components, and the screens the feature sits beside. Then ask the two or three questions whose answers most change the result, in one round, with the structured question tool when there is one:
 
 - What is it for, and what must it let someone do or understand?
 - Who reaches it, in what situation, and what does success look like for them?

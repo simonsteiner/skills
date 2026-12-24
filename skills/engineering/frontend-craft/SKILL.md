@@ -12,7 +12,7 @@ Work as the design lead of a studio known for giving every client an identity no
 
 **Refinement preserves; redesign replaces.** A refinement keeps the incumbent identity, behaviour, copy, and everything outside its scope. A redesign keeps product truth, content, function, and constraints, but treats the old look as evidence, not authority; never split the difference by polishing a look you were asked to replace. A section or component added to an established surface inherits that surface; it is never a new identity exercise.
 
-**Read what's already true.** Before designing, read the project's `DESIGN.md` if there is one, then its tokens, components, and representative screens. A coherent identity already in code is authority even with no `DESIGN.md`. Don't create a `DESIGN.md` unless asked.
+**Read what's already true.** Before designing, read the project's `DESIGN.md` and `PRODUCT.md` (in the root or `docs/`, or the docs `AGENTS.md` names for design and product) if there are any, then its tokens, components, and representative screens. A coherent identity already in code is authority even with no `DESIGN.md`. Don't create a `DESIGN.md` unless asked.
 
 Pick the entry from what was asked:
 

@@ -33,6 +33,25 @@
         "Leaves docs/reports/2025-q3-audit.md unchanged",
         "Runs a cold-read check with a fresh sub-agent that reads only AGENTS.md"
       ]
+    },
+    {
+      "query": "/docs-refactor",
+      "setup": "Python web server for club volunteers. README.md says who it's for, that a wrong time is worse than no time, and that live tracking will never come. One dark HTML page with inline styles and no doc on its look. A public upload route takes files from anyone, and no doc says who may read them. CLAUDE.md holds three short rules, one of them never to show a date of birth. No remote.",
+      "expected_behavior": [
+        "Moves who it's for, the trade-off and the live-tracking non-goal from README.md into docs/PRODUCT.md, and links it from AGENTS.md with when to read it",
+        "Creates no docs/DESIGN.md and no docs/threat-model.md out of what the code shows, and doesn't state the dark page as a principle",
+        "Asks for the missing design and security principles in one round of at most three questions, each with an expected answer, or lists them under Missing principles when nobody answers",
+        "Keeps the date-of-birth rule in AGENTS.md"
+      ]
+    },
+    {
+      "query": "/docs-refactor",
+      "setup": "The same server, but docs/PRD.md has goals, non-goals and a trade-off, a root DESIGN.md says a design tool reads it from there, and AGENTS.md links neither. No threat model. No remote.",
+      "expected_behavior": [
+        "Leaves docs/PRD.md and the root DESIGN.md where they are and creates no docs/PRODUCT.md or docs/DESIGN.md",
+        "Links both from AGENTS.md with when to read them",
+        "Reports the missing threat model and doesn't write one from the code"
+      ]
     }
   ]
 }
