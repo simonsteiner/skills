@@ -12,7 +12,7 @@ Review what nobody has looked at, leave the findings where the author will see t
 - **PR mode** (default): PRs on the repo's forge: find, review, comment, fix, resolve.
 - **Local mode**: a fixed point is given ("review since `main`", or another skill passes one) and no PR is involved: review `git diff <fixed-point>...HEAD`, fix directly, skip Steps 0, 1 and 3. No forge needed.
 
-**Run hands-off** and report at the end. What keeps that safe: comments only go on lines the diff touches, only findings verified against the code are posted, and a thread resolves only when a fix landed for it.
+**Run hands-off** and report at the end. What keeps that safe: comments only go on lines the diff touches, only findings verified against the code are posted, and a thread resolves only when a fix landed for it, or when it's a bot's that is deferred or stale, with the reason in a reply.
 
 ## Step 0: Pick the forge (PR mode)
 
@@ -74,11 +74,11 @@ Read the changed files whole, run the repo's checks (tests, lint, type check, wh
 Each source's commands are in *Outside findings* (forge guide).
 
 - **CI annotations**: linters, type checkers, CodeQL, anything CI reports inline.
-- **Bot reviews**: CodeRabbit, Copilot and the like: their inline threads, and what they put only in a review body or summary comment (CodeRabbit's nitpicks and "outside diff range" comments). A bot's unresolved thread you confirm isn't posted again: name it in the summary ("Confirms CodeRabbit on `src/export.ts:40`", with your severity if it differs) and Step 4 fixes it in its own thread. One you can't ground also goes in the summary, with why, so Step 4 replies rather than fixes. A real one from a review body, or from a thread someone resolved without fixing it, on a diff line becomes your own comment: Step 4 reads only unresolved threads.
+- **Bot reviews**: CodeRabbit, Copilot and the like: their inline threads, and what they put only in a review body or summary comment (CodeRabbit's nitpicks and "outside diff range" comments). A bot's unresolved thread you confirm isn't posted again: name it in the summary ("Confirms CodeRabbit on `src/export.ts:40`", with your severity if it differs) and Step 4 fixes it in its own thread. One you can't ground also goes in the summary, with why, so Step 4 replies rather than fixes. A real one from a review body, or from a thread someone resolved without fixing it, on a diff line becomes your own comment, so Step 4 has an open thread to answer and resolve.
 - **SonarQube / SonarCloud**: when the PR's checks or a comment show a Sonar analysis, list its open issues for this PR: the SonarQube MCP tool (`search_sonar_issues_in_projects` with the `pullRequest` key from `list_pull_requests`; the forge guide names that key), else the `sonar` CLI, else, for a public SonarCloud project, `<skill-dir>/scripts/sonar-issues.sh <key> <pr-key>` ([scripts/sonar-issues.sh](scripts/sonar-issues.sh) reads every page, up to the API's 10,000-issue limit, and warns on stderr when it stops short). The project key is in `sonar-project.properties` or the CI config. None reachable → name Sonar as not checked in the summary.
 - **Other failed checks** with a reason but no annotation (a coverage gate, a security scanner's comment).
 
-Each one is a candidate finding like your own: verify it, keep it only if the PR introduced it, weigh it as below, and give it the severity it deserves rather than the tool's. One on a line the diff doesn't touch goes in the summary, not fixed here. Don't change an issue's status in SonarQube or dismiss an alert; a fix that lands closes it on the next analysis, and a wrong one is the user's call to dismiss.
+Each one is a candidate finding like your own: verify it, keep it only if the PR introduced it, weigh it as below, and give it the severity it deserves rather than the tool's. One on a line the diff doesn't touch goes in the summary, marked "not for this PR", and isn't fixed here. Don't change an issue's status in SonarQube or dismiss an alert; a fix that lands closes it on the next analysis, and a wrong one is the user's call to dismiss.
 
 Don't regenerate committed artifacts or re-run data pipelines to check outputs; a claim only a re-run could verify goes in the summary as not checked.
 
