@@ -1,6 +1,6 @@
 ---
 name: docs-refactor
-description: Refactors a repo's docs so each kind of knowledge has exactly one home (README, setup, deployment, .env.example, glossary, ADRs), fixes every claim the code contradicts, and rewrites the agent instructions into a short, high-signal AGENTS.md. Stages the result on a new branch with a report and a PR body.
+description: Refactors a repo's docs so each kind of knowledge has exactly one home (README, setup, deployment, .env.example, glossary, ADRs, principles), fixes every claim the code contradicts, and rewrites the agent instructions into a short, high-signal AGENTS.md. Stages the result on a new branch with a report and a PR body.
 disable-model-invocation: true
 ---
 
@@ -31,7 +31,7 @@ For each, note who reads it (agent or human), what it repeats from another doc, 
 
 A file, function or field the doc names that doesn't exist is drift too. A major component that no doc mentions goes in the report as a gap; don't write a doc for it unasked. When finding the code a doc describes takes a search, add a link from the doc to the source, so the next check doesn't have to search again.
 
-An ADR records a decision as it was made, so it is never rewritten, not even to add a link: drift in an ADR goes in the report (*Drift in ADRs*). When the code shows the decision itself changed, propose a superseding ADR there (its title and the new decision in a sentence or two), but don't write it: recording that the decision changed is the user's call. Any other doc that disagrees with the code is a bug: fix the doc and record the claim, the evidence and the fix for the report. When the code looks wrong instead, don't change it; ask.
+An ADR records a decision as it was made, so it is never rewritten, not even to add a link: drift in an ADR goes in the report (*Drift in ADRs*). When the code shows the decision itself changed, propose a superseding ADR there (its title and the new decision in a sentence or two), but don't write it: recording that the decision changed is the user's call. A principle (Step 3) that the code contradicts is the owner's to settle: change neither, and ask or report it (*Contradicted principles*). Any other doc that disagrees with the code is a bug: fix the doc and record the claim, the evidence and the fix for the report. When the code looks wrong instead, don't change it; ask.
 
 Also record instructions that contradict each other across files: an agent given both picks one arbitrarily.
 
@@ -64,9 +64,24 @@ Adapt this to what exists. Create a file only when there is content for it.
 - **`.env.example`**: the only annotated list of env vars. Other docs point to it.
 - **`GLOSSARY.md`**: from Step 2.
 - **`docs/adr/`**: hard-to-reverse decisions with their trade-offs. Keep the existing ones.
+- **`docs/PRODUCT.md`**, **`docs/DESIGN.md`**, **`docs/threat-model.md`**: the owner's principles, see below.
 - **`docs/reference/`**: external reference material the code is built against (a vendored API spec, reusable queries).
 
-Then:
+### Principles
+
+A principle settles choices nobody wrote a rule for: with one to read, an agent decides the way the owner would instead of asking or guessing. Three kinds, each only where the project has the matter for it:
+
+- **`docs/PRODUCT.md`** (someone other than its developers uses it): who it's for, what it must do for them, what it deliberately doesn't do, and what wins when two goods conflict ("a wrong time is worse than no time"). Not a feature list, a plan or a spec.
+- **`docs/DESIGN.md`** (it has a UI): the look and feel the owner holds to, what a new screen inherits, what never appears. Token values stay in the code; link them.
+- **`docs/threat-model.md`** (it takes input from strangers, or holds secrets or other people's data): who can reach what, what must always hold, and which risks are accepted. Without the last, a reviewer flags all of them. Not in a `SECURITY.md`, which GitHub shows as the policy for reporting vulnerabilities: move a threat model found in one here and leave the policy.
+
+**A doc that already does the job is the home**, whatever its name and place: a PRD with goals and non-goals, a `visual-design.md`, a root `DESIGN.md` that a tool reads. Keep it there and link it; move principles scattered over other docs into it. One stated only in an ADR is restated with a link to the ADR, which stays as it is.
+
+**Only the owner can state a principle.** Take them from the docs, the ADRs and the owner's answers. Code shows what was built, not what was wanted, so a pattern in it is a question, never a principle. For a kind the project has the matter for and no doc states, ask the user, all kinds in one round and at most three questions, each with the answer you'd expect from the repo so they can correct it. No answer → create nothing and list it in the report (*Missing principles*). For a missing threat model, the report also offers a draft from the "security-audit" skill, when it's installed.
+
+Each principle has one home. What every task must obey, whatever it touches, and any rule `AGENTS.md` already states goes in `AGENTS.md`; what matters only when its subject is touched ("uploads need a login") stays in its doc, which `AGENTS.md` links. A choice made once, with the options it beat, is an ADR.
+
+### Clean up
 
 - Delete obsolete bootstrap prompts and scratch docs that contradict the code; git history keeps them.
 - Leave generated reports and dated historical records alone, even when they mention old file names. The same goes for folders another tool or skill reads and writes, such as `docs/arch-review/`.
@@ -106,6 +121,8 @@ Stage everything with `git add`; don't commit. Then report:
 - **Wrong against the code:** each claim, the evidence, and the fix.
 - **Drift in ADRs:** each ADR, what the code does instead, and the superseding ADR proposed where the decision itself changed (proposed, not written).
 - **Undocumented:** major components no doc mentions.
+- **Missing principles:** each kind the project has the matter for that no doc states and the user didn't answer, with the question.
+- **Contradicted principles:** each principle the code breaks, with the evidence and the question.
 - **Enforce, don't instruct:** the hard constraints a hook or a permission deny could enforce.
 - **Commits:** a proposed split: the bare `git mv` of each instruction file first, so git still sees the rename after the rewrite, then the one-home moves, then the glossary.
 - **Warnings:** a `CLAUDE.local.md` that hides `AGENTS.md`, contradictions you couldn't settle, questions still open.

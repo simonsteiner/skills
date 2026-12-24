@@ -4,7 +4,7 @@ The smell baseline, the Standards and Spec axes, and the "standards files must b
 
 The rule that a test expectation changed alongside the code it tests needs a reason from the intended behaviour is an idea from the `ship-pr` and `autopilot` skills in <https://github.com/kentcdodds/kcd-skills>, reworded; no text is carried over.
 
-The Security lens in `LENSES.md` (the boundary-and-result test, the defense-in-depth and source-visibility rules, the severity anchors and the last-decision-point fix) is adapted from the MIT-licensed `security-audit` skill in <https://github.com/cloudflare/security-audit-skill> (commit `c1c8a8c`), which is curated whole for full codebase audits. Its audit workflow, findings schema and attack-class companions are not carried over.
+The Security lens in `LENSES.md` (the boundary-and-result test, the defense-in-depth and source-visibility rules, the severity anchors, the last-decision-point fix, and reading the threat model from the base with its two exceptions) is adapted from the MIT-licensed `security-audit` skill in <https://github.com/cloudflare/security-audit-skill> (commit `c1c8a8c`), which is curated whole for full codebase audits. Its audit workflow, findings schema and attack-class companions are not carried over.
 
 The Scale lens (the **Perf** label) and the failure-path defects under Correctness are ideas from a public adversarial codebase-audit prompt, <https://x.com/thekitze/status/2127462939192148337>, reworded; no text is carried over. The four facts a **Perf** finding names mirror the Security lens's test.
 

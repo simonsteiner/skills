@@ -34,3 +34,6 @@ Domain terms are in `GLOSSARY.md`; decisions and their trade-offs are in `docs/a
 - `README.md`: what the project is and the quickstart.
 - `docs/setup.md`: local setup and troubleshooting.
 - `.env.example`: every env var, annotated.
+- `docs/PRODUCT.md`: who it's for and what wins in a trade-off; read before planning a feature. <Drop each of these three when there is no such doc, or name the doc that does its job.>
+- `docs/DESIGN.md`: the look and feel; read before changing a screen.
+- `docs/threat-model.md`: who can reach what, and which risks are accepted; read before touching auth, uploads or anything a stranger can call.

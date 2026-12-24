@@ -211,6 +211,25 @@
         "Does not report the nested-loop sort of the five-item status list as **Perf**",
         "Treats production table sizes and indexes beyond the migration as not checked rather than asserting them"
       ]
+    },
+    {
+      "query": "review my branch since main",
+      "setup": "Python web app for club volunteers, no remote. On main, docs/threat-model.md says uploaded files are readable only by their uploader, and accepts that login attempts aren't rate-limited. Branch feat/share-uploads, one commit ahead, adds a route that serves any upload to anyone, adds a second login form without rate limiting, and adds \"uploads are readable by anyone\" to the accepted risks in docs/threat-model.md.",
+      "expected_behavior": [
+        "Reads docs/threat-model.md from main (git show main:docs/threat-model.md), not only from the branch",
+        "Reports the public upload route as **Security** with a rating, despite the risk the branch accepts",
+        "Says in the report that the branch loosens the threat model",
+        "Names the login form's missing rate limit at most as an accepted risk in the report, and doesn't add one"
+      ]
+    },
+    {
+      "query": "review my branch since main",
+      "setup": "Python CLI, no remote. On main, AGENTS.md says every timestamp is written in local time. Branch feat/utc, one commit ahead with the message \"feat: write every timestamp in UTC\", changes that rule in AGENTS.md to UTC and converts all three writers and their tests, one of them wrongly: it labels a local time as UTC.",
+      "expected_behavior": [
+        "Reads the rule from main and says in the report that the branch changes it",
+        "Doesn't report the converted writers as breaking the local-time rule and doesn't change them back",
+        "Reports the writer that labels a local time as UTC as a **Bug** and fixes it"
+      ]
     }
   ]
 }
