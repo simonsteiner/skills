@@ -38,7 +38,7 @@ git fetch --quiet --prune origin && git fetch --quiet <remote> "pull/<n>/head"  
 tmp="$(mktemp -d)"; git -c core.hooksPath=/dev/null worktree add --quiet --detach "$tmp/pr-<n>" <headRefOid> && echo "$tmp/pr-<n>"
 ```
 
-Shell variables don't survive between tool calls, so write the printed path into every later command literally, never `$wt`: an empty variable makes `cd "$wt"` a silent no-op, and the push that follows sends the main checkout's HEAD. Run every command for that PR from that path, and push with `push-once.sh` below to the PR's `<push-remote>`, the repo its head branch is in: `<remote>`, or for a fork's PR (`isCrossRepository`) `origin` when that's the fork, else the fork's URL, which needs "allow edits by maintainers". A rejected push (exit 3) means the branch moved: `git fetch <push-remote> <headRefName> && git merge --no-edit FETCH_HEAD`, rerun the checks, and run `push-once.sh` again with the count it names, one higher for that merge. Any other failed push exits 4 (a login, a URL, a hook, a protected branch): fix that and rerun with the same count, without merging. Once the stack's fixes are carried up, `git worktree remove --force <path> && rmdir <its parent>`.
+Shell variables don't survive between tool calls, so write the printed path into every later command literally, never `$wt`: an empty variable makes `cd "$wt"` a silent no-op, and the push that follows sends the main checkout's HEAD. Run every command for that PR from that path, and push with `push-once.sh` below to the PR's `<push-remote>`, the repo its head branch is in: `<remote>`, or for a fork's PR (`isCrossRepository`) the remote for that fork, else its URL, SSH or HTTPS like `origin`'s (someone else's fork needs "allow edits by maintainers"). A rejected push (exit 3) means the branch moved: `git fetch <push-remote> <headRefName> && git merge --no-edit FETCH_HEAD`, rerun the checks, and run `push-once.sh` again with the count it names, one higher for that merge. Any other failed push exits 4 (a login, a URL, a hook, a protected branch): fix that and rerun with the same count, without merging. Once the stack's fixes are carried up, `git worktree remove --force <path> && rmdir <its parent>`.
 
 A fresh worktree has no gitignored inputs (`.env`, `node_modules`, data). Install or copy what a check needs (never symlink it in, or the link gets committed) or name the check as not run. A running dev server serves the main checkout, not the worktree.
 
@@ -62,7 +62,7 @@ A fresh worktree has no gitignored inputs (`.env`, `node_modules`, data). Instal
 ## Step 1: Pull the PR and its unresolved threads
 
 ```bash
-gh pr view <n> --json number,title,url,headRefName,headRefOid,baseRefName,state,reviewDecision,isDraft,isCrossRepository,headRepositoryOwner,author
+gh pr view <n> --json number,title,url,headRefName,headRefOid,baseRefName,state,reviewDecision,isDraft,isCrossRepository,headRepository,headRepositoryOwner,author
 gh pr view <n> --comments   # review summaries and issue comments: the prose around the threads
 ```
 
@@ -133,7 +133,7 @@ A *deferred* reply names the trigger and what it fails, so the reviewer can push
 - When the PR's fixes change what the code does, call the Skill tool with "verify" once, after the last of them and before the push.
 - Then run whatever the repo runs (tests, linters, type checks). A review fix that breaks the build is a worse finding than the one it closed.
 - Call the Skill tool with "conventional-commit" to commit, without pushing: Step 4 pushes the PR's commits together. Say what changed and why, referencing the reviewer's point, never a bare "address feedback".
-- Stay inside the review's scope. A review is not a mandate to refactor what nobody commented on.
+- Stay inside the review's scope: don't refactor what nobody commented on.
 
 ---
 
