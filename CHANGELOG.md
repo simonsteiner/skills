@@ -1,5 +1,11 @@
 # simonsteiner-skills
 
+## 1.24.1
+
+### Patch Changes
+
+- [#117](https://github.com/simonsteiner/skills/pull/117) [`ade257c`](https://github.com/simonsteiner/skills/commit/ade257c2818cee49d3aede0d1f324666d1bbd6e6) Thanks [@simonsteiner](https://github.com/simonsteiner)! - Move the `mattpocock/skills` pin to its 23 December 2026 commit, after reading the diff. Only `domain-modeling` changes: when a generic noun such as "action" or "status" would mean two things in one context, it now names it after the concept that owns it ("Message Action", not "Action").
+
 ## 1.24.0
 
 ### Minor Changes
