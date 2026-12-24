@@ -78,7 +78,7 @@ Per candidate, spawn **three sub-agents in sequence**, each with a fresh context
 |---|---|---|---|
 | **Design** | strongest | [phases/design.md](phases/design.md) | Decisions committed to the report on the candidate branch, or the row `blocked` or `dropped` |
 | **Build** | mid-tier | [phases/build.md](phases/build.md) | Branch committed with checks green, or what failed |
-| **Ship** | mid-tier; its review sub-agent strongest | [phases/ship.md](phases/ship.md) | PR number, base, row updated and pushed |
+| **Ship** | mid-tier; its review sub-agent strongest, unless `review-prs` says mid-tier is enough | [phases/ship.md](phases/ship.md) | PR number, base, row updated and pushed |
 
 Each phase file is self-contained: its steps and the rules that phase needs. Brief each sub-agent with pointers, not copies: the path to its phase file (`<skill-dir>/phases/<phase>.md`), the report path, the candidate ID, the branch and its base, the [context rules](#context-rules), and the model rule for anything it spawns.
 

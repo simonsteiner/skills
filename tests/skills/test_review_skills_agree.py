@@ -93,13 +93,14 @@ class ReviewSkillsAgreeTest(unittest.TestCase):
             text = read(skill, "SKILL.md")
             tiers = re.search(r"(?m)^- \*\*Tier the models\.\*\* .*$", text).group(0)
             exceptions[skill] = re.search(r"One exception: .*", tiers).group(0)
-            self.assertRegex(text, r"(?m)^\| \*\*Ship\*\* \| mid-tier; its review sub-agent strongest \|", skill)
+            self.assertRegex(text, r"(?m)^\| \*\*Ship\*\* \| mid-tier; its review sub-agent strongest, unless `review-prs` says mid-tier is enough \|", skill)
             rules[skill] = re.search(r"The review sub-agent it starts runs on .*?for this diff\.", read(skill, "phases/ship.md")).group(0)
             for rule in (exceptions[skill], rules[skill]):
                 self.assertIn('strongest model (`model: "opus"` in Claude Code)', rule, skill)
         self.assertEqual(exceptions["arch-review"], exceptions["test-review"])
         self.assertEqual(rules["arch-review"], rules["test-review"])
-        self.assertIn("**Model.**", read("review-prs", "THREADS.md"))
+        # Without this clause review-prs falls back to the session's model: the mid-tier Ship sub-agent's.
+        self.assertRegex(read("review-prs", "THREADS.md"), r"\*\*Model\.\*\* .*or a stronger one the calling skill names")
 
     def test_trimmed_output_keeps_the_commands_exit_status(self):
         trims = {s: re.search(r"Trim the output of [^;]*;[^;]*;", section(read(s, "SKILL.md"), "Context rules")) for s in SKILLS}
