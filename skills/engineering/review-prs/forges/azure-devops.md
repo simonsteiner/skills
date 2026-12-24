@@ -58,7 +58,7 @@ git diff origin/<target branch>...<head-oid>
 tmp="$(mktemp -d)"; git worktree add --quiet --detach "$tmp/pr-<id>" <head-oid> && echo "$tmp/pr-<id>"
 ```
 
-`az repos pr …` commands that take an `--id` want `--org` only, not `--project`. A PR from a fork (`forkSource` set) has its head in the fork: `git fetch "<forkSource.repository.remoteUrl>" <head-oid>`. Not the second parent of `refs/pull/<id>/merge`, which is the source tip of the last merge calculation and lags a push. Read a work item with `az boards work-item show --org … --id <n>`. Attachments in the description need auth to download: list them in the summary as not checked.
+`az repos pr …` commands that take an `--id` want `--org` only, not `--project`. A PR from a fork (`forkSource` set) that someone other than the signed-in user opened (`createdBy.uniqueName`) is read, not run (SKILL.md, *Gotchas*). A fork's PR has its head in the fork: `git fetch "<forkSource.repository.remoteUrl>" <head-oid>`. Not the second parent of `refs/pull/<id>/merge`, which is the source tip of the last merge calculation and lags a push. Read a work item with `az boards work-item show --org … --id <n>`. Attachments in the description need auth to download: list them in the summary as not checked.
 
 ## Outside findings
 

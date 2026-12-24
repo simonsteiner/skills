@@ -47,12 +47,14 @@ A PR whose `baseRefName` is another open PR's `headRefName` is stacked on it.
 
 ```bash
 git fetch --prune origin
-gh pr view <n> --json title,body,url,baseRefName,headRefName,headRefOid,closingIssuesReferences
+gh pr view <n> --json title,body,url,baseRefName,headRefName,headRefOid,isCrossRepository,headRepositoryOwner,closingIssuesReferences
 gh pr diff <n>
 git fetch --quiet origin "pull/<n>/head"   # brings a fork's head too; origin/<headRefName> has only same-repo PRs
 tmp="$(mktemp -d)"; git worktree add --quiet --detach "$tmp/pr-<n>" <headRefOid> && echo "$tmp/pr-<n>"
 gh pr checks <n>
 ```
+
+`isCrossRepository` true and a `headRepositoryOwner.login` other than `gh api user --jq .login` → someone else's fork: read it, don't run it (SKILL.md, *Gotchas*).
 
 The spec is the body and `closingIssuesReferences` (`gh issue view <m>`). Screenshots or recordings in either (`github.com/user-attachments/…`): call the Skill tool with "download-media", passing `-o <worktree path>/.scratch/media`, and check them against the diff.
 

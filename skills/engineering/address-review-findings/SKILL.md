@@ -40,6 +40,7 @@ Shell variables don't survive between tool calls, so write the printed path into
 
 A fresh worktree has no gitignored inputs (`.env`, `node_modules`, data). Install or copy what a check needs (never symlink it in, or the link gets committed) or name the check as not run. A running dev server serves the main checkout, not the worktree.
 
+- **A PR from someone else's fork is read, not run** (`isCrossRepository`, with a `headRepositoryOwner` other than `gh api user --jq .login`). Fixing it runs its tests and hooks on this machine, with the user's files and keys in reach. Triage it by reading, change and post nothing, and report the verdicts, unless the user says to run that PR's code.
 - **Never `git stash`.** The stash is shared by every worktree; a pop can take another session's work.
 - **Delete only exact paths you created** (`mktemp` for scratch files too). Never by pattern: not `rm -rf /tmp/tmp.*`, not a loop over `git worktree list` matching a prefix.
 - **Don't pipe a command whose exit status matters (`git`, `gh`, this skill's scripts) into `| tail`, `| head` or `| wc -l`.** The pipe reports the last command's status, so a failure reads as success or as "0 threads". Capture first, then trim or count: `out="$(<command>)" && printf '%s\n' "$out" | wc -l`.
@@ -59,7 +60,7 @@ A fresh worktree has no gitignored inputs (`.env`, `node_modules`, data). Instal
 ## Step 1: Pull the PR and its unresolved threads
 
 ```bash
-gh pr view <n> --json number,title,url,headRefName,baseRefName,state,reviewDecision,isDraft
+gh pr view <n> --json number,title,url,headRefName,headRefOid,baseRefName,state,reviewDecision,isDraft,isCrossRepository,headRepositoryOwner
 gh pr view <n> --comments   # review summaries and issue comments: the prose around the threads
 ```
 
