@@ -9,7 +9,9 @@ set -euo pipefail
 # <start> is the PR's head before your work (its headRefOid). <commits> is how many
 # commits you made on the PR's branch since: a carry-up merge counts as one, and the
 # lower layer's commits it brings in don't (git rev-list --first-parent). <branch> is
-# the PR's head branch. <remote> defaults to origin; a fork's PR passes the fork's URL.
+# the PR's head branch, and <remote> the repo that branch is in (default: origin): a remote's
+# name, or a URL. In a fork checkout, origin is the wrong one for a branch in the upstream repo,
+# and the push would create a new branch on the fork.
 #
 # Refuses, before pushing anything, when the repo is bare, the tree has uncommitted
 # changes to tracked files, a merge, cherry-pick or revert is still in progress,

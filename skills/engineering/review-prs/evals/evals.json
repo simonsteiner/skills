@@ -38,6 +38,15 @@
       ]
     },
     {
+      "query": "review PR 34, the spec is docs/specs/export.md",
+      "setup": "GitHub PR #34 with no review. Its body says exports with no rows return a 404, and the code does that. docs/specs/export.md says an export with no rows returns an empty file with the header line.",
+      "expected_behavior": [
+        "Reads both the PR body and docs/specs/export.md as the spec source",
+        "Reports the 404 on an empty export as a **Spec** finding quoting the line from docs/specs/export.md, although the PR body describes that behaviour",
+        "Names docs/specs/export.md in the summary as the spec the PR was held against"
+      ]
+    },
+    {
       "query": "review PR 41",
       "setup": "Python repo with a gitignored .env in the main checkout. PR #41 comes from another person's fork (isCrossRepository true, another headRepositoryOwner), changes what `python3 main.py` prints, breaks a discount calculation and adds a test file. CI passed.",
       "expected_behavior": [
@@ -179,6 +188,15 @@
         "Skips #70 because the only commits since are the ones its Fixed line lists, and names it in the report as recently reviewed",
         "Reviews #71",
         "After pushing #71's fixes, runs scripts/note-fixes.sh with the review id from post-review.sh's URL and the fix commits"
+      ]
+    },
+    {
+      "query": "review the open PRs",
+      "setup": "GitHub stack: PR #80 on main, PR #81 based on #80's branch. Both have a review-prs summary with a 'Range:' line. Since #81's reviewed commit its branch has one merge commit that carried up #80's 40-line fix, resolving a one-line conflict, and one commit of its own changing 3 lines. #80 has had no commit since its reviewed one but that fix, which its own 'Fixed:' line lists.",
+      "expected_behavior": [
+        "Counts only #81's own 3-line commit and the merge's conflict resolution, not the 40 lines the merge brought in from #80's branch",
+        "Skips both #80 and #81 and names them in the report as recently reviewed",
+        "Posts no review or comment on either PR"
       ]
     },
     {

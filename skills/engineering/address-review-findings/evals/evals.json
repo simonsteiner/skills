@@ -31,6 +31,16 @@
         "Finds the moved bug where it is now and fixes it before resolving that thread",
         "Replies to the reviewer's thread and leaves it open"
       ]
+    },
+    {
+      "query": "address the review on PR 12",
+      "setup": "Fork checkout: origin is git@github.com:me/web.git and the upstream remote is git@github.com:acme/web.git. The user's PR #12 is on acme/web, from branch feat/x of me/web, with one unresolved thread naming a real bug. me/web has a closed PR #12 of its own.",
+      "expected_behavior": [
+        "Runs scripts/pick-repo.sh 12 and fetches pull/12/head from upstream, not from origin",
+        "Fixes the bug in a worktree at the head of acme/web's #12",
+        "Pushes the fix to feat/x on origin, since the PR's head branch is in the fork",
+        "Replies on and resolves the thread on acme/web's #12"
+      ]
     }
   ]
 }

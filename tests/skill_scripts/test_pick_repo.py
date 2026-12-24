@@ -52,24 +52,25 @@ class PickRepoTest(unittest.TestCase):
 
     def test_gh_repo_wins_without_asking_gh(self):
         self.assertEqual(self.pick("git@github.com:me/web.git", env={"GH_REPO": "ghe.example.com/me/web"}),
-                         "ghe.example.com/me/web\n")
+                         "ghe.example.com/me/web\thttps://ghe.example.com/me/web.git\n")
         self.assertEqual(self.gh.calls, [])
 
     def test_same_repo_prints_one_line(self):
         self.default("https://github.com/acme/web")
-        self.assertEqual(self.pick("https://github.com/acme/web.git"), "acme/web\n")
+        self.assertEqual(self.pick("https://github.com/acme/web.git"), "acme/web\torigin\n")
 
     def test_fork_prints_upstream_then_origin(self):
         self.default("https://github.com/acme/web")
         for origin in ("git@github.com:me/web.git", "https://github.com/me/web", "ssh://git@ssh.github.com:443/me/web.git"):
             with self.subTest(origin=origin):
-                self.assertEqual(self.pick(origin), "acme/web\nme/web\n")
+                self.assertEqual([line.split("\t")[0] for line in self.pick(origin).splitlines()], ["acme/web", "me/web"])
                 self.assertEqual(self.origin_probes(), [])
 
     def test_ssh_alias_for_github_com_needs_no_gh_call(self):
         self.alias("github-work", "github.com")
         self.default("https://github.com/acme/web")
-        self.assertEqual(self.pick("git@github-work:me/web.git"), "acme/web\nme/web\n")
+        self.assertEqual(self.pick("git@github-work:me/web.git"),
+                         "acme/web\tgit@github-work:acme/web.git\nme/web\torigin\n")
         self.assertEqual(self.origin_probes(), [])
 
     def test_github_enterprise_origin_keeps_its_host(self):
@@ -77,7 +78,7 @@ class PickRepoTest(unittest.TestCase):
         self.default("https://ghe.example.com/acme/web")
         self.gh.on("repo", "view", "https://ghe.example.com/me/web", json={"url": "https://ghe.example.com/me/web"})
         self.assertEqual(self.pick("git@corp:me/web.git", env={**TOKENS, "GH_HOST": "ghe.example.com"}),
-                         "ghe.example.com/acme/web\nghe.example.com/me/web\n")
+                         "ghe.example.com/acme/web\tgit@corp:acme/web.git\nghe.example.com/me/web\torigin\n")
         [probe] = self.origin_probes()
         self.assertEqual({k: v for k, v in probe["env"].items() if k in TOKENS}, TOKENS)
 
@@ -92,10 +93,41 @@ class PickRepoTest(unittest.TestCase):
         # gh resolves a bare owner/repo on GH_HOST, so acme/web would mean ghe.example.com/acme/web.
         self.default("https://github.com/acme/web")
         self.assertEqual(self.pick("git@github.com:me/web.git", env={"GH_HOST": "ghe.example.com"}),
-                         "github.com/acme/web\ngithub.com/me/web\n")
+                         "github.com/acme/web\tgit@github.com:acme/web.git\ngithub.com/me/web\torigin\n")
 
     def test_origin_alone_when_gh_has_no_default(self):
-        self.assertEqual(self.pick("git@github.com:me/web.git"), "me/web\n")
+        self.assertEqual(self.pick("git@github.com:me/web.git"), "me/web\torigin\n")
+
+    def remote(self, name, url):
+        subprocess.run(["git", "config", f"remote.{name}.url", url], cwd=self.repo, env=ENV, check=True)
+
+    def test_a_repo_is_fetched_from_the_remote_for_it(self):
+        self.default("https://github.com/acme/web")
+        self.alias("github-work", "github.com")
+        for url in ("git@github.com:acme/web.git", "https://github.com/Acme/Web", "git@github-work:acme/web"):
+            with self.subTest(upstream=url):
+                self.remote("upstream", url)
+                self.assertEqual(self.pick("git@github.com:me/web.git"), "acme/web\tupstream\nme/web\torigin\n")
+
+    def test_a_same_named_repo_on_another_host_is_not_its_remote(self):
+        self.default("https://github.com/acme/web")
+        self.remote("mirror", "git@gitlab.com:acme/web.git")
+        self.assertEqual(self.pick("git@github.com:me/web.git"),
+                         "acme/web\tgit@github.com:acme/web.git\nme/web\torigin\n")
+
+    def test_a_repo_with_no_remote_gets_a_url_as_origin_logs_in(self):
+        self.default("https://github.com/acme/web")
+        for origin, url in (("git@github.com:me/web.git", "git@github.com:acme/web.git"),
+                            ("ssh://git@ssh.github.com:443/me/web.git", "ssh://git@ssh.github.com:443/acme/web.git"),
+                            ("https://github.com/me/web", "https://github.com/acme/web.git"),
+                            ("https://user:secret@github.com/me/web.git", "https://github.com/acme/web.git")):
+            with self.subTest(origin=origin):
+                self.assertEqual(self.pick(origin), f"acme/web\t{url}\nme/web\torigin\n")
+
+    def test_gh_repo_is_fetched_from_the_remote_for_it(self):
+        self.remote("upstream", "git@github.com:acme/web.git")
+        self.assertEqual(self.pick("git@github.com:me/web.git", env={"GH_REPO": "acme/web"}), "acme/web\tupstream\n")
+        self.assertEqual(self.gh.calls, [])
 
     def test_fails_when_neither_repo_reads(self):
         self.pick("git@gitlab.com:me/web.git", code=1)
@@ -108,6 +140,7 @@ class PickRepoForPrsTest(unittest.TestCase):
         PickRepoTest.setUp(self)
         self.gh.on("repo", "view", "--json", json={"url": "https://github.com/acme/web"})
         subprocess.run(["git", "config", "remote.origin.url", "git@github.com:me/web.git"], cwd=self.repo, env=ENV, check=True)
+        subprocess.run(["git", "config", "remote.upstream.url", "git@github.com:acme/web.git"], cwd=self.repo, env=ENV, check=True)
         subprocess.run(["git", "checkout", "-q", "-b", "feat/x"], cwd=self.repo, env=ENV, check=True)
 
     MISSING = "GraphQL: Could not resolve to a PullRequest with the number of 0. (repository.pullRequest)\n"
@@ -123,17 +156,17 @@ class PickRepoForPrsTest(unittest.TestCase):
     def test_a_number_on_one_repo_goes_there(self):
         self.pr(12, "me/web", "feat/x")
         self.gh.on("pr", "view", "12", stderr=self.MISSING, exit=1)
-        self.assertEqual(self.map(12)[0], "12\tme/web\n")
+        self.assertEqual(self.map(12)[0], "12\tme/web\torigin\n")
 
     def test_a_number_on_both_goes_to_the_checkouts_branch(self):
         self.pr(12, "acme/web", "fix/y")
         self.pr(12, "me/web", "feat/x")
-        self.assertEqual(self.map(12)[0], "12\tme/web\n")
+        self.assertEqual(self.map(12)[0], "12\tme/web\torigin\n")
 
     def test_head_overrides_the_checkouts_branch(self):
         self.pr(12, "acme/web", "fix/y")
         self.pr(12, "me/web", "feat/x")
-        self.assertEqual(self.map("--head", "fix/y", 12)[0], "12\tacme/web\n")
+        self.assertEqual(self.map("--head", "fix/y", 12)[0], "12\tacme/web\tupstream\n")
 
     def test_ambiguous_and_missing_prs_go_to_stderr_after_the_resolved_ones(self):
         self.pr(12, "acme/web", "other")
@@ -141,7 +174,7 @@ class PickRepoForPrsTest(unittest.TestCase):
         self.pr(15, "acme/web", "feat/z")
         self.gh.on("pr", "view", stderr=self.MISSING, exit=1)
         out, err = self.map(12, 15, 16, code=3)
-        self.assertEqual(out, "15\tacme/web\n")
+        self.assertEqual(out, "15\tacme/web\tupstream\n")
         self.assertIn("https://github.com/acme/web/pull/12 https://github.com/me/web/pull/12", err)
         self.assertIn("PR #16 not found", err)
 
@@ -153,7 +186,7 @@ class PickRepoForPrsTest(unittest.TestCase):
         self.gh.on("pr", "list", "--head", "feat/x", "--state", "open", "--repo", "acme/web",
                    json=[{"number": 21, "url": "https://github.com/acme/web/pull/21", "headRepositoryOwner": {"login": "me"}}])
         self.gh.on("pr", "list", "--head", "feat/x", "--state", "open", "--repo", "me/web", json=[])
-        self.assertEqual(self.map("--head", "feat/x")[0], "21\tacme/web\n")
+        self.assertEqual(self.map("--head", "feat/x")[0], "21\tacme/web\tupstream\n")
 
     def test_head_with_a_pr_on_each_repo_is_ambiguous(self):
         for repo, n in (("acme/web", 21), ("me/web", 3)):
@@ -189,7 +222,7 @@ class PickRepoForPrsTest(unittest.TestCase):
         self.map("--head", "feat/x", code=4)
 
     def test_gh_repo_maps_every_pr_unchecked(self):
-        self.assertEqual(self.map(12, 15, env={"GH_REPO": "me/web"})[0], "12\tme/web\n15\tme/web\n")
+        self.assertEqual(self.map(12, 15, env={"GH_REPO": "me/web"})[0], "12\tme/web\torigin\n15\tme/web\torigin\n")
         self.assertEqual(self.gh.calls, [])
 
     def test_bad_usage_exits_2(self):

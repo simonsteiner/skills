@@ -14,7 +14,7 @@ Find where the tests miss behaviour that keeps changing, and where they cost tim
 
 **Budget.** A run is long, and its cost is turns × context. So:
 
-- **Tier the models.** Judgement (this session, and a Design sub-agent when one runs) uses the strongest model. Scanner, Build and Ship sub-agents, and anything they spawn, use the mid-tier model (`model: "sonnet"` in Claude Code). Say so in every brief, including that nested sub-agents inherit the rule.
+- **Tier the models.** Judgement (this session, and a Design sub-agent when one runs) uses the strongest model. Scanner, Build and Ship sub-agents, and anything they spawn, use the mid-tier model (`model: "sonnet"` in Claude Code). One exception: the sub-agent `review-prs` starts from a Ship phase runs on the strongest model (`model: "opus"` in Claude Code), unless `review-prs`' own **Model** rule says a mid-tier one is enough, because a bug the review misses isn't recovered later. Say all of it in every brief, including that nested sub-agents inherit the rule.
 - **Keep contexts small.** Every brief carries the [context rules](#context-rules). Test files are the longest files in most repos; nobody reads one whole.
 - **One run at a time**, and not beside an `/arch-review` run on the same repo: both stack PRs on the same code.
 
@@ -107,7 +107,7 @@ Per candidate, fresh sub-agents in sequence, one per phase:
 |---|---|---|---|---|
 | **Design** | strongest | `infra` rows only | [phases/design.md](phases/design.md) | Decisions committed on the branch, or the row `blocked` |
 | **Build** | mid-tier | every row | [phases/build.md](phases/build.md) | Branch committed, checks green, or what failed, or the row `blocked` |
-| **Ship** | mid-tier | every row | [phases/ship.md](phases/ship.md) | PR number, base, row updated and pushed |
+| **Ship** | mid-tier; its review sub-agent strongest, unless `review-prs` says mid-tier is enough | every row | [phases/ship.md](phases/ship.md) | PR number, base, row updated and pushed |
 
 Each phase file is self-contained: its steps and the rules that phase needs. Brief each sub-agent with pointers, not copies: the path to its phase file (`<skill-dir>/phases/<phase>.md`), the report path, the candidate ID, the branch and its base, the [context rules](#context-rules), and the model rule for anything it spawns.
 
@@ -119,7 +119,7 @@ Put these in every brief:
 
 - Read the report's `README.md` and your candidate's card, nothing else in the report.
 - Read files in ranges (`grep -n`, then `sed -n` or `Read` with offset/limit); never a whole test file or a whole module.
-- Run the narrowest test command that answers the question (one file, one test), and the full suite once at the end. Trim output: `… 2>&1 | tail -40`; `git diff --stat` before any full diff.
+- Run the narrowest test command that answers the question (one file, one test), and the full suite once at the end. Trim the output of tests, lint, and typecheck with `set -o pipefail; … 2>&1 | tail -40` (a bare pipe reports `tail`'s exit status, so a failure reads as a pass); `git diff --stat` before any full diff.
 - Keep notes in the card or the commit, not in the conversation.
 
 ---

@@ -15,7 +15,7 @@ The commands review-prs runs when `forge.sh` prints `github <owner>/<repo>`: `or
 
 ## Setup
 
-`gh` must be authenticated (`gh auth status`). The bundled scripts are [scripts/post-review.sh](../scripts/post-review.sh), [scripts/outside-findings.sh](../scripts/outside-findings.sh), [scripts/review-threads.sh](../scripts/review-threads.sh) and [scripts/note-fixes.sh](../scripts/note-fixes.sh).
+`gh` must be authenticated (`gh auth status`). The bundled scripts are [scripts/post-review.sh](../scripts/post-review.sh), [scripts/outside-findings.sh](../scripts/outside-findings.sh), [scripts/review-threads.sh](../scripts/review-threads.sh), [scripts/note-fixes.sh](../scripts/note-fixes.sh) and [scripts/changed-since.sh](../scripts/changed-since.sh).
 
 In a fork checkout with an `upstream` remote, bare `gh pr …` and `repos/{owner}/{repo}` resolve to the upstream repo, so `gh pr view <n>` fails or reads someone else's PR. If `gh repo view --json nameWithOwner` isn't the repo the PRs live on, prefix every `gh` command and script call with `GH_REPO=<owner>/<repo>`, or `GH_REPO=<host>/<owner>/<repo>` when `origin` isn't on `github.com`; `forge.sh` prints no host, and without one `gh` targets `github.com` (shell variables don't survive between tool calls).
 
@@ -35,11 +35,14 @@ gh api repos/{owner}/{repo}/pulls/<n>/comments --paginate \
 
 **Real review.** A review by a bot (`bot` above: REST `user.type` `Bot`, so CodeRabbit and Copilot whatever their login) never counts, and neither does a failure stub. Every thread reply also files an empty `COMMENTED` review of its own, so an empty-bodied comment review counts only when it opened an inline thread (its `id` is some comment's `review`); an empty approval or change request counts as it is. A human inline comment that opened a thread counts as a review too.
 
-**Changed since the last real review**: the reviewed commit against the head. Fetch first, so both exist locally even for a fork's PR or a push since the last fetch: `git fetch --quiet origin "pull/<n>/head"`; a reviewed commit still missing after that (a force-push dropped it) → use the `compare` call below instead of `git log`. That's the head of the `Range: <base>..<head>` line in the newest review whose body has one (a review-prs summary); with none, the newest real review's `commit_id`. A summary's `Fixed:` line lists the commits that answered it: count lines only from the other commits, with `git log --format=%H <reviewed-oid>..<headRefOid>` and `git show --numstat <sha>` per commit.
+**Changed since the last real review**: what the PR itself changed after the reviewed commit, which is the head of the `Range: <base>..<head>` line in the newest review whose body has one (a review-prs summary); with none, the newest real review's `commit_id`.
 
 ```bash
-gh api repos/{owner}/{repo}/compare/<reviewed-oid>...<headRefOid> --jq '[.files[] | {filename, additions, deletions}]'
+git fetch --quiet origin "pull/<n>/head"   # brings a fork's head too
+<skill-dir>/scripts/changed-since.sh <reviewed-oid> <headRefOid> <baseRefName>   # stacked: add the bottom layer's baseRefName
 ```
+
+[scripts/changed-since.sh](../scripts/changed-since.sh) prints the PR's own commits since with the lines each changed, or its patch with `-p`, which is what a re-review reads. It leaves out what a merge brought in from the base. After a rebase, an amend or a force-push it compares the commits then and now instead: `!` is a changed one, `<` a dropped one, `>` a new one, and a plain rebase prints nothing. For the count, leave out the commits a summary's `Fixed:` line lists (they answered it), also as a `>` with the same subject; a `!` that changes only the commit message; and in a stack, a lower layer's commits. Exit 3 → it can't compare the two: review the whole PR.
 
 A PR whose `baseRefName` is another open PR's `headRefName` is stacked on it.
 
@@ -56,7 +59,7 @@ gh pr checks <n>
 
 `isCrossRepository` true, and neither `headRepositoryOwner.login` nor `author.login` is `gh api user --jq .login` → someone else's fork (the user's own PR from an organization's fork isn't): read it, don't run it (SKILL.md, *Gotchas*).
 
-The spec is the body and `closingIssuesReferences` (`gh issue view <m>`). Screenshots or recordings in either (`github.com/user-attachments/…`): call the Skill tool with "download-media", passing `-o <worktree path>/.scratch/media`, and check them against the diff.
+The PR's own spec is the body and `closingIssuesReferences` (`gh issue view <m>`); one the user named counts too (SKILL.md Step 2). Screenshots or recordings in either (`github.com/user-attachments/…`): call the Skill tool with "download-media", passing `-o <worktree path>/.scratch/media`, and check them against the diff.
 
 ## Outside findings
 
@@ -80,7 +83,7 @@ GitHub rejects the **whole** review if one inline comment's line is outside the 
 ```bash
 <skill-dir>/scripts/post-review.sh <n> <<'JSON'
 {
-  "body": "2 findings (1 Bug, 1 Test). Spec: matches #41. Tests and lint pass.",
+  "body": "2 findings (1 Bug, 1 Test). Spec: matches #41. Tests and lint pass.\n\nRange: <base-oid>..<head-oid>",
   "comments": [
     {"path": "src/export.ts", "line": 40, "side": "RIGHT", "body": "**Bug**: `rows` is undefined when the query returns nothing, so this throws on an empty export. Default it to `[]`."}
   ]
@@ -110,5 +113,5 @@ Call the Skill tool with "address-review-findings" once, naming every PR that go
 
 ```bash
 gh pr view <n> --json mergeable,mergeStateStatus,baseRefName
-gh pr checks <n>            # pending → `gh pr checks <n> --watch` in the background
+gh pr checks <n>            # pending → `watch_pull_request` where available (T3 Code), else `gh pr checks <n> --watch` in the background
 ```

@@ -32,4 +32,4 @@ review-prs picks the forge with its `scripts/forge.sh`, which reads `origin` onl
 
 ## What a review records
 
-Each review-prs summary ends with `Range: <base>..<head>`, the commits it covered, and once its findings are fixed, `Fixed: <sha> …`, the commits that answered it. The next run reads both: it starts from the reviewed head, and commits on the `Fixed:` line don't count toward "enough changed to review again". So a PR doesn't come back just because its own fixes landed, but when it does come back for new work, the fixes are reviewed with it.
+Each review-prs summary ends with `Range: <base>..<head>`, the commits it covered, and once its findings are fixed, `Fixed: <sha> …`, the commits that answered it. The next run reads both: it starts from the reviewed head, and commits on the `Fixed:` line don't count toward "enough changed to review again". Neither does what a merge brought in from the PR's base, or a commit a rebase only rewrote. So a PR doesn't come back just because its own fixes landed, but when it does come back for new work, the fixes are reviewed with it.
