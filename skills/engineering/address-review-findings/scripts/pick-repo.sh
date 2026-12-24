@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Print the repos a PR of this checkout can live on, one per line, each ready to use as
-# GH_REPO or --repo (owner/repo on github.com, host/owner/repo elsewhere):
+# Print the repos a PR of this checkout can live on, one "<repo><TAB><remote>" line each.
+# <repo> is ready to use as GH_REPO or --repo (owner/repo on github.com, host/owner/repo
+# elsewhere), <remote> to fetch its pull/<n>/head from:
 #
 #   pick-repo.sh
-#   acme/web        gh's default repo: the upstream in a fork checkout
-#   me/web          origin's repo, when it differs
+#   acme/web  upstream    gh's default repo: the upstream in a fork checkout
+#   me/web    origin      origin's repo, when it differs
 #
-# Given PRs, print the repo each one lives on instead, one "<n><TAB><repo>" line per PR:
+# Given PRs, print where each one lives instead, one "<n><TAB><repo><TAB><remote>" line per PR:
 #
 #   pick-repo.sh 12 15              PRs by number
 #   pick-repo.sh --head feat/x      the open PR whose head is that branch, from origin's owner
@@ -18,6 +19,9 @@ set -euo pipefail
 # branch is --head (default: the checkout's branch); when that matches neither or both,
 # the PR is ambiguous. Ambiguous and missing PRs go to stderr with their candidate URLs,
 # after the resolved lines on stdout; the exit is then 3 (ambiguous) or 4 (not found).
+#
+# <remote> is the checkout's remote for that repo, origin first. With none, it's a URL: over
+# SSH as origin's when origin is SSH on that host, since HTTPS may have no login, else HTTPS.
 #
 # With GH_HOST naming another host, a github.com repo is printed as github.com/owner/repo,
 # since gh resolves a bare owner/repo on GH_HOST. A GH_REPO already set is the only repo:
@@ -61,28 +65,56 @@ from_url() {
   fi
 }
 
+# Split a remote's URL into scheme, host (an SSH alias resolved) and path (as written).
+# Same parsing as review-prs' forge.sh: scheme://[user@]host[:port]/path, or scp-style [user@]host:path.
+parse_url() {
+  local url="$1" real
+  host="" path="" scheme=""
+  if [[ "$url" =~ ^([a-zA-Z][a-zA-Z0-9+.-]*)://([^/@]*@)?([^/:]+)(:[0-9]*)?(/.*)?$ ]]; then
+    scheme="$(lower "${BASH_REMATCH[1]}")" host="${BASH_REMATCH[3]}" path="${BASH_REMATCH[5]#/}"
+  elif [[ "$url" =~ ^([^/@:]*@)?([^/:]+):(.*)$ ]]; then
+    scheme=ssh host="${BASH_REMATCH[2]}" path="${BASH_REMATCH[3]#/}"
+  fi
+  host="$(lower "$host")"
+  if [[ "$scheme" == ssh ]] \
+     && real="$(ssh -G "$host" 2>/dev/null | awk '$1 == "hostname" && !n++ { print $2 }')" \
+     && [[ -n "$real" ]]; then
+    host="$(lower "$real")"
+  fi
+  [[ "$host" != ssh.github.com && "$host" != www.github.com ]] || host=github.com
+}
+bare_path() { local p="${1%/}"; printf '%s\n' "${p%.git}"; }
+
+# What git fetches a repo's PRs from: the remote for it, else a URL.
+remote_for() {
+  local repo="$1" want_host name r url host path scheme
+  if [[ -n "$origin" && "$(lower "$repo")" == "$(lower "$origin")" ]]; then echo origin; return; fi
+  want_host="${GH_HOST:-github.com}" name="$repo"
+  [[ "$repo" != */*/* ]] || want_host="${repo%%/*}" name="${repo#*/}"
+  want_host="$(lower "$want_host")"
+  while IFS= read -r r; do
+    url="$(git remote get-url "$r" 2>/dev/null)" || continue
+    parse_url "$url"
+    if [[ "$host" == "$want_host" && "$(lower "$(bare_path "$path")")" == "$(lower "$name")" ]]; then
+      printf '%s\n' "$r"; return
+    fi
+  done < <(echo origin; git remote)
+  if url="$(git remote get-url origin 2>/dev/null)" && parse_url "$url" && [[ "$scheme" == ssh && "$host" == "$want_host" ]]; then
+    printf '%s%s.git\n' "${url%"$path"}" "$name"
+  else
+    printf 'https://%s/%s.git\n' "$want_host" "$name"
+  fi
+}
+
 # The repos a PR can live on: GH_REPO alone, else gh's default and origin's.
 read_repos() {
   if [[ -n "${GH_REPO:-}" ]]; then repos=("$GH_REPO"); return; fi
-  local default url host path scheme real probe
+  local default url host path scheme probe
   default="$(gh repo view --json url --jq .url 2>/dev/null)" && default="$(from_url "$default")" || default=""
 
-  origin=""
   if url="$(git remote get-url origin 2>/dev/null)"; then
-    # Same parsing as review-prs' forge.sh: scheme://[user@]host[:port]/path, or scp-style [user@]host:path.
-    host="" path="" scheme=""
-    if [[ "$url" =~ ^([a-zA-Z][a-zA-Z0-9+.-]*)://([^/@]*@)?([^/:]+)(:[0-9]*)?(/.*)?$ ]]; then
-      scheme="${BASH_REMATCH[1]}" host="${BASH_REMATCH[3]}" path="${BASH_REMATCH[5]#/}"
-    elif [[ "$url" =~ ^([^/@:]*@)?([^/:]+):(.*)$ ]]; then
-      scheme=ssh host="${BASH_REMATCH[2]}" path="${BASH_REMATCH[3]#/}"
-    fi
-    host="$(lower "$host")" path="${path%/}" path="${path%.git}"
-    if [[ "$(lower "$scheme")" == ssh ]] \
-       && real="$(ssh -G "$host" 2>/dev/null | awk '$1 == "hostname" && !n++ { print $2 }')" \
-       && [[ -n "$real" ]]; then
-      host="$(lower "$real")"
-    fi
-    [[ "$host" == ssh.github.com || "$host" == www.github.com ]] && host=github.com
+    parse_url "$url"
+    path="$(bare_path "$path")"
     if [[ "$host" == github.com && "$path" =~ ^[^/]+/[^/]+$ ]]; then
       origin="$(from_url "https://github.com/$path")"
     elif [[ -n "$host" && "$path" =~ ^[^/]+/[^/]+$ ]]; then
@@ -101,7 +133,14 @@ read_repos() {
 
 repos=() origin=""
 read_repos
-$lookup || { printf '%s\n' "${repos[@]}"; exit 0; }
+remotes=()
+for r in "${repos[@]}"; do remotes+=("$(remote_for "$r")"); done
+# Print a PR's line, given its number and the index of its repo.
+place() { printf '%s\t%s\t%s\n' "$1" "${repos[$2]}" "${remotes[$2]}"; }
+if ! $lookup; then
+  for i in "${!repos[@]}"; do printf '%s\t%s\n' "${repos[i]}" "${remotes[i]}"; done
+  exit 0
+fi
 
 status=0
 # Report a PR that couldn't be placed; an ambiguous one (3) outranks a missing one (4).
@@ -113,7 +152,8 @@ trap 'rm -f "$errors"' EXIT
 if [[ ${#prs[@]} -eq 0 ]]; then
   found=() owner=""
   [[ -z "$origin" ]] || owner="$(lower "$(awk -F/ '{ print $(NF-1) }' <<<"$origin")")"
-  for r in "${repos[@]}"; do
+  for i in "${!repos[@]}"; do
+    r="${repos[i]}"
     if ! out="$(gh pr list --head "$head" --state open --repo "$r" --json number,url,headRepositoryOwner \
       --jq '.[] | [.number, .url, (.headRepositoryOwner.login // "")] | @tsv' 2>"$errors")"; then
       # gh's own exit code (4: auth required) would read as "no PR" (exit 4)
@@ -123,26 +163,27 @@ if [[ ${#prs[@]} -eq 0 ]]; then
     while IFS=$'\t' read -r n url o; do
       [[ -n "$n" ]] || continue
       [[ -z "$owner" || "$(lower "$o")" == "$owner" ]] || continue  # another fork's branch of that name
-      found+=("$n"$'\t'"$r"$'\t'"$url")
+      found+=("$n"$'\t'"$i"$'\t'"$url")
     done <<<"$out"
   done
   case ${#found[@]} in
     0) miss 4 "error: no open PR for branch $head on ${repos[*]}" ;;
-    1) cut -f1,2 <<<"${found[0]}" ;;
+    1) IFS=$'\t' read -r n i _ <<<"${found[0]}"; place "$n" "$i" ;;
     *) miss 3 "error: several open PRs for branch $head: $(printf '%s\n' "${found[@]}" | cut -f3 | paste -sd ' ')" ;;
   esac
   exit "$status"
 fi
 
 if [[ ${#repos[@]} -eq 1 ]]; then
-  for n in "${prs[@]}"; do printf '%s\t%s\n' "$n" "${repos[0]}"; done
+  for n in "${prs[@]}"; do place "$n" 0; done
   exit 0
 fi
 
 [[ -n "$head" ]] || head="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
 for n in "${prs[@]}"; do
   hits=() matches=()
-  for r in "${repos[@]}"; do
+  for i in "${!repos[@]}"; do
+    r="${repos[i]}"
     if ! info="$(gh pr view "$n" --repo "$r" --json url,headRefName --jq '[.url, .headRefName] | @tsv' 2>"$errors")"; then
       # Only a missing PR means "not on this repo"; a network, auth or rate-limit failure
       # would otherwise send the PR to the other repo, or report it as not found.
@@ -151,15 +192,15 @@ for n in "${prs[@]}"; do
       exit 1
     fi
     [[ -n "$info" ]] || continue
-    hits+=("$r"$'\t'"$info")
-    [[ -n "$head" && "${info#*$'\t'}" == "$head" ]] && matches+=("$r")
+    hits+=("$i"$'\t'"$info")
+    [[ -n "$head" && "${info#*$'\t'}" == "$head" ]] && matches+=("$i")
   done
   if [[ ${#hits[@]} -eq 1 ]]; then
-    printf '%s\t%s\n' "$n" "${hits[0]%%$'\t'*}"
+    place "$n" "${hits[0]%%$'\t'*}"
   elif [[ ${#hits[@]} -eq 0 ]]; then
     miss 4 "error: PR #$n not found on ${repos[*]}"
   elif [[ ${#matches[@]} -eq 1 ]]; then
-    printf '%s\t%s\n' "$n" "${matches[0]}"
+    place "$n" "${matches[0]}"
   else
     miss 3 "error: PR #$n is on both repos and its head branch doesn't single one out: $(printf '%s\n' "${hits[@]}" | cut -f2 | paste -sd ' ')"
   fi

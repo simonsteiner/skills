@@ -19,7 +19,7 @@ The feedback lives on GitHub, so `gh` must be authenticated (`gh auth status`). 
 
 ## Step 0: Which PRs
 
-**Pick the repo first.** In a fork checkout, bare `gh` resolves to the upstream repo, and a PR can live there or on the fork. Run `<skill-dir>/scripts/pick-repo.sh` with the PR numbers named, or `--head <the checkout's branch>` when none is: it prints `<n><TAB><repo>` per PR. Exit 3 (ambiguous, with the candidate URLs) or 4 (not found) names each PR it couldn't place: leave it out and ask in the report which was meant. Exit 1 is a failed `gh` call (a login, the network): fix what it prints and rerun, rather than asking which PR was meant. For "the open PRs" or "the stack", run it bare, which prints the repos, and run the mapping below once per repo with `--repo <repo>`. Then put `GH_REPO=<repo>` in front of every `gh` command and script call for that PR (shell variables don't survive between tool calls), and before fixing it check that `gh pr view <n> --json url` names that repo.
+**Pick the repo first.** In a fork checkout, bare `gh` resolves to the upstream repo, and a PR can live there or on the fork. Run `<skill-dir>/scripts/pick-repo.sh` with the PR numbers named, or `--head <the checkout's branch>` when none is: it prints `<n><TAB><repo><TAB><remote>` per PR. Fetch the PR from that `<remote>`: `origin` can be the fork, whose `pull/<n>/head` is another PR or none. Exit 3 (ambiguous, with the candidate URLs) or 4 (not found) names each PR it couldn't place: leave it out and ask in the report which was meant. Exit 1 is a failed `gh` call (a login, the network): fix that and rerun; don't ask which PR was meant. For "the open PRs" or "the stack", run it bare, which prints `<repo><TAB><remote>` lines, and run the mapping below once per repo with `--repo <repo>`. A caller passed a `GH_REPO` → put it in front of the script. Then put `GH_REPO=<repo>` in front of every `gh` command and script call for that PR, and before fixing it check that `gh pr view <n> --json url` names that repo.
 
 No PR named → the one for the current branch. "The open PRs", a list of numbers, or "the stack" → several. Map them first:
 
@@ -27,18 +27,18 @@ No PR named → the one for the current branch. "The open PRs", a list of number
 gh pr list --state open --author @me --limit 100 --json number,title,headRefName,headRefOid,baseRefName,isDraft,isCrossRepository
 ```
 
-Without `--limit`, `gh` stops at 30 without saying so. 100 is a deliberate ceiling, not a page size: when the list comes back with exactly 100, there are probably more, so open the report with "100+ open PRs; only the 100 newest were considered".
+Without `--limit`, `gh` stops at 30 without saying so. A list of exactly 100 is probably cut off, so open the report with "100+ open PRs; only the 100 newest were considered".
 
 A PR whose base is another PR's head branch is **stacked** on it. Order the set bottom-up (base first) and run Steps 1-4 once per PR in that order. A fix made low in the stack is still missing from every PR above it until Step 4 carries it up.
 
 Never switch the main checkout: another session may be using it. When the current checkout is already on the PR's branch and clean, work there. Otherwise give the PR a detached worktree at its head, which works even when the branch is checked out in someone else's worktree:
 
 ```bash
-git fetch --quiet --prune origin && git fetch --quiet origin "pull/<n>/head"   # brings a fork's head too
+git fetch --quiet --prune origin && git fetch --quiet <remote> "pull/<n>/head"   # brings a fork's head too
 tmp="$(mktemp -d)"; git -c core.hooksPath=/dev/null worktree add --quiet --detach "$tmp/pr-<n>" <headRefOid> && echo "$tmp/pr-<n>"
 ```
 
-Shell variables don't survive between tool calls, so write the printed path into every later command literally, never `$wt`: an empty variable makes `cd "$wt"` a silent no-op, and the push that follows sends the main checkout's HEAD. Run every command for that PR from that path, and push with `push-once.sh` below (a fork's PR, `isCrossRepository`, passes the fork's URL as its remote, which needs "allow edits by maintainers"). A rejected push (exit 3) means the branch moved: `git fetch origin && git merge --no-edit origin/<headRefName>` (a fork's PR has no `origin/<headRefName>`: `git fetch origin "pull/<n>/head" && git merge --no-edit FETCH_HEAD`), rerun the checks, and run `push-once.sh` again with the count it names, one higher for that merge. Any other failed push exits 4 (a login, a URL, a hook, a protected branch): fix what it prints and rerun with the same count, without merging. Once the stack's fixes are carried up, `git worktree remove --force <path> && rmdir <its parent>`.
+Shell variables don't survive between tool calls, so write the printed path into every later command literally, never `$wt`: an empty variable makes `cd "$wt"` a silent no-op, and the push that follows sends the main checkout's HEAD. Run every command for that PR from that path, and push with `push-once.sh` below to the PR's `<push-remote>`, the repo its head branch is in: `<remote>`, or for a fork's PR (`isCrossRepository`) `origin` when that's the fork, else the fork's URL, which needs "allow edits by maintainers". A rejected push (exit 3) means the branch moved: `git fetch <push-remote> <headRefName> && git merge --no-edit FETCH_HEAD`, rerun the checks, and run `push-once.sh` again with the count it names, one higher for that merge. Any other failed push exits 4 (a login, a URL, a hook, a protected branch): fix that and rerun with the same count, without merging. Once the stack's fixes are carried up, `git worktree remove --force <path> && rmdir <its parent>`.
 
 A fresh worktree has no gitignored inputs (`.env`, `node_modules`, data). Install or copy what a check needs (never symlink it in, or the link gets committed) or name the check as not run. A running dev server serves the main checkout, not the worktree.
 
@@ -50,7 +50,7 @@ A fresh worktree has no gitignored inputs (`.env`, `node_modules`, data). Instal
 - **Push each PR once per run**, after its last commit. A bot reviewer such as CodeRabbit reviews every push, and each push it reviews brings back a new round of threads, so two pushes a minute apart cost two bot reviews. Commits never push; once the last one is made, push with [scripts/push-once.sh](scripts/push-once.sh) alone. Before pushing anything, it refuses a bare repo, uncommitted changes to tracked files, an unfinished merge, cherry-pick or revert, a `<start>` that isn't an ancestor of HEAD, and a commit count that's off, listing the commits it found. It names untracked files without refusing: one may be a new file the round forgot to add, so read the list before replying "Fixed in …":
 
   ```bash
-  <skill-dir>/scripts/push-once.sh <start> <commits you made> <headRefName> [<fork URL>]
+  <skill-dir>/scripts/push-once.sh <start> <commits you made> <headRefName> <push-remote>
   ```
 
   `<start>` is the PR's head before your work, `<headRefOid>`. `<commits you made>` counts your commits on the PR's branch since then. A carry-up merge (Step 4) counts as one, and the lower layer's commits it brings in don't. A rejected push is the one exception to pushing once (Step 0).
