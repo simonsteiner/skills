@@ -35,10 +35,10 @@ gh api repos/{owner}/{repo}/pulls/<n>/comments --paginate \
 
 **Real review.** A review by a bot (`bot` above: REST `user.type` `Bot`, so CodeRabbit and Copilot whatever their login) never counts, and neither does a failure stub. Every thread reply also files an empty `COMMENTED` review of its own, so an empty-bodied comment review counts only when it opened an inline thread (its `id` is some comment's `review`); an empty approval or change request counts as it is. A human inline comment that opened a thread counts as a review too.
 
-**Changed since the last real review**: the PR's own commits after the reviewed one, which is the head of the `Range: <base>..<head>` line in the newest review whose body has one (a review-prs summary); with none, the newest real review's `commit_id`. Fetch first, so both exist locally even for a fork's PR or a push since the last fetch: `git fetch --quiet origin "pull/<n>/head"`; a reviewed commit still missing after that (a force-push dropped it) → use the `compare` call below instead of `git log` (it does count what a merge brought in). Then list the commits, with the lines each changed: `--not` drops what a merge brought in from the base, and `--remerge-diff` (git 2.36+) shows a merge only by its conflict resolution. Leave out the commits a summary's `Fixed:` line lists (they answered it); a re-review reads the same command with `-p` instead of `--numstat`, those included.
+**Changed since the last real review**: the PR's own commits after the reviewed one, which is the head of the `Range: <base>..<head>` line in the newest review whose body has one (a review-prs summary); with none, the newest real review's `commit_id`. Fetch first, so both exist locally even for a fork's PR or a push since the last fetch: `git fetch --quiet origin "pull/<n>/head"`; a reviewed commit still missing after that (a force-push dropped it) → use the `compare` call below instead of `git log` (it does count what a merge brought in). Then list the commits, with the lines each changed: `--not` drops what a merge brought in from the base (in a stack also from the branch its bottom layer targets, which may have been merged straight in), `--cherry-pick --right-only` with three dots drops commits a rebase or a reworded message only rewrote, and `--remerge-diff` (git 2.36+) shows a merge only by its conflict resolution. Leave out the commits a summary's `Fixed:` line lists (they answered it); a re-review reads the same command with `-p` instead of `--numstat`, those included.
 
 ```bash
-git fetch --quiet origin && git log --remerge-diff --numstat --format='%H %s' <reviewed-oid>..<headRefOid> --not origin/<baseRefName>
+git fetch --quiet origin && git log --cherry-pick --right-only --remerge-diff --numstat --format='%H %s' <reviewed-oid>...<headRefOid> --not origin/<baseRefName>   # stacked: add origin/<the bottom layer's base>
 gh api repos/{owner}/{repo}/compare/<reviewed-oid>...<headRefOid> --jq '[.files[] | {filename, additions, deletions}]'
 ```
 
@@ -57,7 +57,7 @@ gh pr checks <n>
 
 `isCrossRepository` true, and neither `headRepositoryOwner.login` nor `author.login` is `gh api user --jq .login` → someone else's fork (the user's own PR from an organization's fork isn't): read it, don't run it (SKILL.md, *Gotchas*).
 
-The spec is the body and `closingIssuesReferences` (`gh issue view <m>`). Screenshots or recordings in either (`github.com/user-attachments/…`): call the Skill tool with "download-media", passing `-o <worktree path>/.scratch/media`, and check them against the diff.
+The PR's own spec is the body and `closingIssuesReferences` (`gh issue view <m>`); one the user named counts too (SKILL.md Step 2). Screenshots or recordings in either (`github.com/user-attachments/…`): call the Skill tool with "download-media", passing `-o <worktree path>/.scratch/media`, and check them against the diff.
 
 ## Outside findings
 
@@ -111,5 +111,5 @@ Call the Skill tool with "address-review-findings" once, naming every PR that go
 
 ```bash
 gh pr view <n> --json mergeable,mergeStateStatus,baseRefName
-gh pr checks <n>            # pending → `watch_pull_request` in T3 Code, else `gh pr checks <n> --watch` in the background
+gh pr checks <n>            # pending → `watch_pull_request` where available (T3 Code), else `gh pr checks <n> --watch` in the background
 ```
