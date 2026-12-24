@@ -87,7 +87,7 @@ bare_path() { local p="${1%/}"; printf '%s\n' "${p%.git}"; }
 
 # What git fetches a repo's PRs from: the remote for it, else a URL.
 remote_for() {
-  local repo="$1" want_host name r url host path scheme
+  local repo="$1" want_host name r url host path
   if [[ -n "$origin" && "$(lower "$repo")" == "$(lower "$origin")" ]]; then echo origin; return; fi
   want_host="${GH_HOST:-github.com}" name="$repo"
   [[ "$repo" != */*/* ]] || want_host="${repo%%/*}" name="${repo#*/}"
@@ -109,7 +109,7 @@ remote_for() {
 # The repos a PR can live on: GH_REPO alone, else gh's default and origin's.
 read_repos() {
   if [[ -n "${GH_REPO:-}" ]]; then repos=("$GH_REPO"); return; fi
-  local default url host path scheme probe
+  local default url host path probe
   default="$(gh repo view --json url --jq .url 2>/dev/null)" && default="$(from_url "$default")" || default=""
 
   if url="$(git remote get-url origin 2>/dev/null)"; then
@@ -131,7 +131,7 @@ read_repos() {
   [[ -z "$origin" || "$(lower "$origin")" == "$(lower "$default")" ]] || repos+=("$origin")
 }
 
-repos=() origin=""
+repos=() origin="" scheme=""  # scheme: set by parse_url
 read_repos
 remotes=()
 for r in "${repos[@]}"; do remotes+=("$(remote_for "$r")"); done
