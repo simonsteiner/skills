@@ -94,7 +94,7 @@ Pick the smallest view that makes the change clear, and put each decision's reas
 
 Screenshots for visual changes, when the environment can take them; call the Skill tool with "attach-media" to embed local captures. Otherwise execution: commands, outputs, tests, measurements. Never a vague "tested locally".
 
-For a fix, feature or refactor, use what running the change showed in this session. It hasn't been run since the behaviour last changed → call the Skill tool with "verify" first, but only when the checkout is at the PR's head: anywhere else it would check other code. A break it finds is fixed and committed before the body is written when the change is yours, else reported to the user. Rewriting the body of an existing PR → keep the evidence it has, and run nothing unless asked. What wasn't run goes in as not verified, with the reason.
+For a fix, feature or refactor, use what running the change showed in this session. It hasn't been run since the behaviour last changed → call the Skill tool with "verify" first, but only when the checkout is at the PR's head: anywhere else it would check other code. A break it finds is fixed and committed before the body is written when the change is yours, else reported to the user. Rewriting the body of an existing PR → start no new run unless asked: keep the evidence that still holds, replace what a run in this session showed differently, and mark what later commits outdated as not verified. What wasn't run goes in as not verified, with the reason.
 
 **Fix: before → after**, the same input both times:
 
