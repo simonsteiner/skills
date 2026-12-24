@@ -42,4 +42,4 @@ The test-expectation rule from `ship-pr` and `autopilot` went into `review-prs`'
 
 1. Curate `babysit-pr` and `modernize` from `t3dotgg/tstack` in `third-party/skills.json`, with the rest of tstack listed under `archived` with these reasons.
 2. Decide on `leaving-pr-comments`.
-3. Write the owned ship-it skill from `full-send` / `full-stop`, with an ADR.
+3. Write the owned ship-it skill from `full-send` / `full-stop`, with an ADR. (2026-12-24: ruled out, see [`.out-of-scope/ship-skill.md`](../../.out-of-scope/ship-skill.md).)
