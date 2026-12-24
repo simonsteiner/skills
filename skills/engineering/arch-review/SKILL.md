@@ -12,7 +12,7 @@ Find where the code fights its maintainers, write it down in the repo as a backl
 
 **Budget.** A run is long, and its cost is turns × context: every turn re-reads everything the agent has loaded. So:
 
-- **Tier the models.** Judgement (this session and the Design sub-agent) runs on the strongest model. Everything else (scanner, Build, and Ship sub-agents, and every nested sub-agent any of them spawns, such as design-it-twice's designers) runs on the mid-tier model (`model: "sonnet"` in Claude Code). Say so in every brief, including that nested sub-agents inherit the rule.
+- **Tier the models.** Judgement (this session and the Design sub-agent) runs on the strongest model. Everything else (scanner, Build, and Ship sub-agents, and every nested sub-agent any of them spawns, such as design-it-twice's designers) runs on the mid-tier model (`model: "sonnet"` in Claude Code). One exception: the sub-agent `review-prs` starts from a Ship phase runs on the strongest model (`model: "opus"` in Claude Code), unless `review-prs`' own **Model** rule says a mid-tier one is enough, because a bug the review misses isn't recovered later. Say all of it in every brief, including that nested sub-agents inherit the rule.
 - **Keep contexts small.** Every brief carries the [context rules](#context-rules). Prefer a fresh sub-agent over a long one.
 - **One run at a time**, and not beside a `/test-review` run on the same repo: both stack PRs on the same code. Two arch-reviews in parallel multiply the burn rate; queue the next repo instead.
 
@@ -78,7 +78,7 @@ Per candidate, spawn **three sub-agents in sequence**, each with a fresh context
 |---|---|---|---|
 | **Design** | strongest | [phases/design.md](phases/design.md) | Decisions committed to the report on the candidate branch, or the row `blocked` or `dropped` |
 | **Build** | mid-tier | [phases/build.md](phases/build.md) | Branch committed with checks green, or what failed |
-| **Ship** | mid-tier | [phases/ship.md](phases/ship.md) | PR number, base, row updated and pushed |
+| **Ship** | mid-tier; its review sub-agent strongest | [phases/ship.md](phases/ship.md) | PR number, base, row updated and pushed |
 
 Each phase file is self-contained: its steps and the rules that phase needs. Brief each sub-agent with pointers, not copies: the path to its phase file (`<skill-dir>/phases/<phase>.md`), the report path, the candidate ID, the branch and its base, the [context rules](#context-rules), and the model rule for anything it spawns.
 

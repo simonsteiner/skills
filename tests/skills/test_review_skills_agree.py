@@ -2,7 +2,8 @@
 (docs/adr/0008-own-test-review-beside-arch-review.md). This guards the parts that
 must not drift apart: the status values, the reconcile command, the shared
 loose-ends checks, how a Ship phase ends (its approval bar's rule and hand-back included),
-and that a `blocked` row stops its candidate.
+which model its review runs on, and that a `blocked` row
+stops its candidate.
 
     uv run --locked --no-build python3 -m unittest discover -s tests -t .
 """
@@ -84,6 +85,21 @@ class ReviewSkillsAgreeTest(unittest.TestCase):
             ship = read(skill, "phases/ship.md")
             for step in ('"review-prs" in local mode', "gh pr create --base <base>", '"pr-body"', "Never merge"):
                 self.assertIn(step, ship, f"{skill} ship phase lost {step}")
+
+    def test_the_ship_review_runs_on_the_strongest_model(self):
+        # The Ship sub-agent is mid-tier, so the rule has to be in its brief (SKILL.md) and its phase file.
+        exceptions, rules = {}, {}
+        for skill in SKILLS:
+            text = read(skill, "SKILL.md")
+            tiers = re.search(r"(?m)^- \*\*Tier the models\.\*\* .*$", text).group(0)
+            exceptions[skill] = re.search(r"One exception: .*", tiers).group(0)
+            self.assertRegex(text, r"(?m)^\| \*\*Ship\*\* \| mid-tier; its review sub-agent strongest \|", skill)
+            rules[skill] = re.search(r"The review sub-agent it starts runs on .*?for this diff\.", read(skill, "phases/ship.md")).group(0)
+            for rule in (exceptions[skill], rules[skill]):
+                self.assertIn('strongest model (`model: "opus"` in Claude Code)', rule, skill)
+        self.assertEqual(exceptions["arch-review"], exceptions["test-review"])
+        self.assertEqual(rules["arch-review"], rules["test-review"])
+        self.assertIn("**Model.**", read("review-prs", "THREADS.md"))
 
     def test_approval_bar_frames_its_checks_the_same_way(self):
         # The checks themselves differ (structural vs test smells); the rule around them doesn't.
