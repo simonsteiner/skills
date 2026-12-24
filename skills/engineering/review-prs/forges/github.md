@@ -15,7 +15,7 @@ The commands review-prs runs when `forge.sh` prints `github <owner>/<repo>`: `or
 
 ## Setup
 
-`gh` must be authenticated (`gh auth status`). The bundled scripts are [scripts/post-review.sh](../scripts/post-review.sh), [scripts/outside-findings.sh](../scripts/outside-findings.sh), [scripts/review-threads.sh](../scripts/review-threads.sh) and [scripts/note-fixes.sh](../scripts/note-fixes.sh).
+`gh` must be authenticated (`gh auth status`). The bundled scripts are [scripts/post-review.sh](../scripts/post-review.sh), [scripts/outside-findings.sh](../scripts/outside-findings.sh), [scripts/review-threads.sh](../scripts/review-threads.sh), [scripts/note-fixes.sh](../scripts/note-fixes.sh) and [scripts/changed-since.sh](../scripts/changed-since.sh).
 
 In a fork checkout with an `upstream` remote, bare `gh pr …` and `repos/{owner}/{repo}` resolve to the upstream repo, so `gh pr view <n>` fails or reads someone else's PR. If `gh repo view --json nameWithOwner` isn't the repo the PRs live on, prefix every `gh` command and script call with `GH_REPO=<owner>/<repo>`, or `GH_REPO=<host>/<owner>/<repo>` when `origin` isn't on `github.com`; `forge.sh` prints no host, and without one `gh` targets `github.com` (shell variables don't survive between tool calls).
 
@@ -35,12 +35,14 @@ gh api repos/{owner}/{repo}/pulls/<n>/comments --paginate \
 
 **Real review.** A review by a bot (`bot` above: REST `user.type` `Bot`, so CodeRabbit and Copilot whatever their login) never counts, and neither does a failure stub. Every thread reply also files an empty `COMMENTED` review of its own, so an empty-bodied comment review counts only when it opened an inline thread (its `id` is some comment's `review`); an empty approval or change request counts as it is. A human inline comment that opened a thread counts as a review too.
 
-**Changed since the last real review**: the PR's own commits after the reviewed one, which is the head of the `Range: <base>..<head>` line in the newest review whose body has one (a review-prs summary); with none, the newest real review's `commit_id`. Fetch first, so both exist locally even for a fork's PR or a push since the last fetch: `git fetch --quiet origin "pull/<n>/head"`; a reviewed commit still missing after that (a force-push dropped it) → use the `compare` call below instead of `git log` (it does count what a merge brought in). Then list the commits, with the lines each changed: `--not` drops what a merge brought in from the base (in a stack also from the branch its bottom layer targets, which may have been merged straight in), `--cherry-pick --right-only` with three dots drops commits a rebase or a reworded message only rewrote, and `--remerge-diff` (git 2.36+) shows a merge only by its conflict resolution. Leave out the commits a summary's `Fixed:` line lists (they answered it); a re-review reads the same command with `-p` instead of `--numstat`, those included.
+**Changed since the last real review**: what the PR itself changed after the reviewed commit, which is the head of the `Range: <base>..<head>` line in the newest review whose body has one (a review-prs summary); with none, the newest real review's `commit_id`.
 
 ```bash
-git fetch --quiet origin && git log --cherry-pick --right-only --remerge-diff --numstat --format='%H %s' <reviewed-oid>...<headRefOid> --not origin/<baseRefName>   # stacked: add origin/<the bottom layer's base>
-gh api repos/{owner}/{repo}/compare/<reviewed-oid>...<headRefOid> --jq '[.files[] | {filename, additions, deletions}]'
+git fetch --quiet origin "pull/<n>/head"   # brings a fork's head too
+<skill-dir>/scripts/changed-since.sh <reviewed-oid> <headRefOid> <baseRefName>   # stacked: add the bottom layer's baseRefName
 ```
+
+[scripts/changed-since.sh](../scripts/changed-since.sh) prints the PR's own commits since with the lines each changed, or its patch with `-p`, which is what a re-review reads. It leaves out what a merge brought in from the base. After a rebase, an amend or a force-push it compares the commits then and now instead: `!` is a changed one, `<` a dropped one, `>` a new one, and a plain rebase prints nothing. For the count, leave out the commits a summary's `Fixed:` line lists (they answered it), also as a `>` with the same subject; a `!` that changes only the commit message; and in a stack, a lower layer's commits. Exit 3 → it can't compare the two: review the whole PR.
 
 A PR whose `baseRefName` is another open PR's `headRefName` is stacked on it.
 
