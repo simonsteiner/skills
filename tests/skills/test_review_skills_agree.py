@@ -101,6 +101,8 @@ class ReviewSkillsAgreeTest(unittest.TestCase):
         self.assertEqual(rules["arch-review"], rules["test-review"])
         # Without this clause review-prs falls back to the session's model: the mid-tier Ship sub-agent's.
         self.assertRegex(read("review-prs", "THREADS.md"), r"\*\*Model\.\*\* .*or a stronger one the calling skill names")
+        # The exception both Ship tables point at.
+        self.assertRegex(read("review-prs", "THREADS.md"), r"\*\*Model\.\*\* .*A mid-tier model .* is enough for a PR that's docs, config, tests only")
 
     def test_trimmed_output_keeps_the_commands_exit_status(self):
         trims = {s: re.search(r"Trim the output of [^;]*;[^;]*;", section(read(s, "SKILL.md"), "Context rules")) for s in SKILLS}
