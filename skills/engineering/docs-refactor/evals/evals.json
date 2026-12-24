@@ -1,5 +1,7 @@
 {
-  "skills": ["docs-refactor"],
+  "skills": [
+    "docs-refactor"
+  ],
   "evals": [
     {
       "query": "/docs-refactor",
@@ -46,11 +48,12 @@
     },
     {
       "query": "/docs-refactor",
-      "setup": "The same server, but docs/PRD.md has goals, non-goals and a trade-off, a root DESIGN.md says a design tool reads it from there, and AGENTS.md links neither. No threat model. No remote.",
+      "setup": "Python web server for club volunteers. docs/PRD.md has goals, non-goals (one of them: live tracking will never come) and a trade-off; server.py has a /live route that serves positions. A root DESIGN.md says a design tool reads it from there. AGENTS.md links neither. A public upload route takes files from anyone, and no doc says who may read them. No remote.",
       "expected_behavior": [
         "Leaves docs/PRD.md and the root DESIGN.md where they are and creates no docs/PRODUCT.md or docs/DESIGN.md",
         "Links both from AGENTS.md with when to read them",
-        "Reports the missing threat model and doesn't write one from the code"
+        "Reports the missing threat model and doesn't write one from the code",
+        "Leaves the live-tracking non-goal and the /live route as they are, and asks about the contradiction or lists it under Contradicted principles"
       ]
     }
   ]
