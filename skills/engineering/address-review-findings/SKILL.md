@@ -11,7 +11,9 @@ Turn a PR's review threads into fixes, replies, and resolutions: one decision pe
 
 **Run the whole loop hands-off** (read, triage, fix, commit, push, reply, resolve) and report at the end. Nothing here waits for the user. What keeps that safe is what the run refuses to do, not a checkpoint: a thread is only ever resolved when it was actually addressed, and a thread that needs a human keeps itself open by staying open.
 
-The feedback lives on GitHub, so `gh` must be authenticated (`gh auth status`). The thread queries and the push are bundled as scripts; run them from the repo under review by their path in this skill's directory (`<skill-dir>/scripts/…`). Findings produced in this session by a review skill are a different thing: act on those directly, no PR round-trip needed.
+**Only asked what's left** ("what's left on PR 41?", "anything still open?") → do Steps 1 and 2 and report the verdicts as Step 5 says, with what you'd do for each. Edit, commit, push, reply and resolve nothing; end by offering the run.
+
+The feedback lives on GitHub, so `gh` must be authenticated (`gh auth status`). The thread queries and the push are bundled as scripts; run them from the repo under review by their path in this skill's directory (`<skill-dir>/scripts/…`). Findings a review skill reported in this session without posting them to a PR have no thread: act on those directly. Ones it posted, such as `review-prs` comments, are threads like any other and get their reply.
 
 ---
 
@@ -42,7 +44,7 @@ A fresh worktree has no gitignored inputs (`.env`, `node_modules`, data). Instal
 
 - **Never `git stash`.** The stash is shared by every worktree; a pop can take another session's work.
 - **Delete only exact paths you created** (`mktemp` for scratch files too). Never by pattern: not `rm -rf /tmp/tmp.*`, not a loop over `git worktree list` matching a prefix.
-- **Don't pipe a command whose exit status matters (`git`, `gh`, this skill's scripts) into `| tail`, `| head` or `| wc -l`.** The pipe reports the last command's status, so a failure reads as success or as "0 threads". Capture first, then trim or count: `out="$(<command>)" && printf '%s\n' "$out" | wc -l`.
+- **Don't pipe a command whose exit status matters (`git`, `gh`, this skill's scripts) into `| tail`, `| head` or `| wc -l`.** The pipe reports the last command's status, so a failure reads as success or as "0 threads". Capture first, then trim or count: `out="$(<command>)" && printf '%s' "$out" | awk 'END { print NR }'`, which prints 0 for empty output where `printf '%s\n' | wc -l` prints 1.
 - **Commits run the repo's hooks**, and tests a hook runs inherit `GIT_DIR` and `GIT_INDEX_FILE`; a test that runs `git` can then act on this repo instead of its fixture. Never skip hooks with `--no-verify`.
 - **Push each PR once per run**, after its last commit. A bot reviewer such as CodeRabbit reviews every push, and each push it reviews brings back a new round of threads, so two pushes a minute apart cost two bot reviews. Commits never push; once the last one is made, push with [scripts/push-once.sh](scripts/push-once.sh) alone. Before pushing anything, it refuses a bare repo, uncommitted changes to tracked files, an unfinished merge, cherry-pick or revert, a `<start>` that isn't an ancestor of HEAD, and a commit count that's off, listing the commits it found. It names untracked files without refusing: one may be a new file the round forgot to add, so read the list before replying "Fixed in …":
 
@@ -74,7 +76,8 @@ Inline threads need GraphQL: the REST endpoint doesn't say whether a thread is r
 - `id` is the thread ID; it's what replies and resolutions attach to. Keep it with each finding.
 - **`line` is null on outdated threads.** Use `originalLine` and `diffHunk` to locate what the reviewer was looking at; the code has moved since.
 - Read every comment in a thread, not just the first. A reviewer often answers themselves further down.
-- If nothing is unresolved, say so and move to the next PR (or stop). A stack layer that got a carry-up merge pushes it first (Step 4).
+- **A finding can sit in a review's body**, with no thread: a line outside the diff can't get one, so `review-prs` and CodeRabbit list it there. Triage it like a thread, except what the review itself says isn't for this PR or wasn't checked, and what a later comment or a `Fixed:` line already answers. Answer these in one `gh pr comment <n> --body-file -` after the push, a line per finding, since there is nothing to resolve.
+- If nothing is unresolved, in a thread or a body, say so and move to the next PR (or stop). A stack layer that got a carry-up merge pushes it first (Step 4).
 - `commentCount` above the length of `comments` means the thread outgrew one page; open its `url` and read the rest there.
 - **`awaitingReviewer: true`** means you already replied last in a thread someone else started; an earlier run left it open on purpose. Skip it unless the reviewer has written since; replying again just stacks duplicates. Threads from your own `review-prs` run are never flagged.
 - **No real review is not a clean review.** A stacked layer can arrive with zero threads because no reviewer looked at it, and an automated reviewer that failed ("Copilot encountered an error…", a rate-limit notice) looked at nothing either. A bot's review (CodeRabbit, Copilot) is input, not a review: work through its threads like any other, but all of them resolved still isn't a reviewed PR. The script warns on stderr when a PR has no real review, naming the bots when only they reviewed; say so in the report rather than counting the PR as done, and suggest running `review-prs` on it.
