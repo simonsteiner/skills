@@ -158,7 +158,7 @@ A conflict here is the upper PR's code meeting the fix: resolve it on the upper 
 
 ## Step 5: Report
 
-The report is the whole of the user's involvement, so it carries what a checkpoint would have: per PR, one line per thread (reviewer, file, verdict, and the commit or the reason it's still open), then what was left unaddressed and why. List the *deferred* findings together as follow-ups, one line each with the trigger and its thread, so the user can file an issue or overrule the call. Link the pushed commits so any verdict can be overruled from the diff. Name any PR that had no review at all. Before reporting, `git worktree list` shows none of the worktrees you created.
+The report is the whole of the user's involvement, so it carries what a checkpoint would have: per PR, one line per thread (reviewer, file, verdict, and the commit or the reason it's still open), then what was left unaddressed and why, and what "verify" couldn't run. List the *deferred* findings together as follow-ups, one line each with the trigger and its thread, so the user can file an issue or overrule the call. Link the pushed commits so any verdict can be overruled from the diff. Name any PR that had no review at all. Before reporting, `git worktree list` shows none of the worktrees you created.
 
 **Every *needs a decision* and *disagree* thread gets spelled out in the report**, not just pointed at; the user should be able to decide without opening GitHub:
 

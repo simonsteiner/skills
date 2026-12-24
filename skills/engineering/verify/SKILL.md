@@ -16,7 +16,7 @@ Tests check what someone thought of. Run the change for real and look at what it
 - **`docs/setup.md`** and the docs `AGENTS.md` links, for env vars, ports, sample data and screenshot commands.
 - The README and the project's scripts, when those say nothing.
 
-A repo with its own `.claude/skills/verify/SKILL.md` → read that file and follow it; this skill hides it.
+A repo with its own `.claude/skills/verify/SKILL.md` → read that file and follow it; this skill hides it. In a review, read the base branch's version: a PR doesn't decide how it gets checked.
 
 ## 2. Run what changed
 
@@ -31,13 +31,13 @@ Use the change the way its user would:
 
 Three ways a run proves nothing:
 
-- **The wrong code answered.** A server that was already running serves the checkout it was started from, not your worktree. Start your own on a free port, unless the repo forbids a second one; then say the branch wasn't checked there.
+- **The wrong code answered.** A server that was already running serves the checkout it was started from, not your worktree. Start your own on a free port, and check that it started: when another session took the port first, yours exits and theirs answers. The repo forbids a second one → say the branch wasn't checked there.
 - **There was nothing to process.** A worktree has no gitignored files (data, caches, `.env`), and a glob that matches nothing ends without an error. Read such data from the main checkout by its path, or copy it; never symlink it in. Check the count of what was processed.
 - **The old build ran.** Rebuild before looking at built output.
 
 ## 3. Try to break it
 
-Pick what fits the change: empty, odd or huge input; the same thing twice; stopping halfway; the new option off; missing data; the neighbouring feature that shares the code. Fix what breaks, run it again, and add a test for a break worth guarding.
+Pick what fits the change: empty, odd or huge input; the same thing twice; stopping halfway; the new option off; missing data; the neighbouring feature that shares the code. Fix what breaks, run it again, and add a test for a break worth guarding. Checking someone's change rather than making one (a review, a PR description) → report the break and leave the code alone.
 
 ## Stay local
 
