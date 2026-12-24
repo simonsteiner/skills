@@ -15,7 +15,7 @@ Options:
 
 **Option 4: own `skills/engineering/verify/`, model-invoked.** It finds the launch steps in the repo's `AGENTS.md` and `docs/setup.md`, says what to run per kind of project, names the runs that prove nothing, and stays off live services. `pr-body`, `review-prs` and `address-review-findings` call it.
 
-- **It reads a repo's own `verify` skill first**, because a personal skill hides a project's skill of the same name. In a review it reads the base branch's, so a PR can't decide how it gets checked.
+- **It reads a repo's own `verify` skill first**, because a personal skill hides a project's skill of the same name. In a review it reads every launch step from the base branch, so a PR can't decide how it gets checked.
 - **No sub-agents to hunt for edge cases**, unlike the team's own skill: it runs before most commits, and that would cost too much.
 
 ## Consequences
