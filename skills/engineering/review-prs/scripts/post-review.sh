@@ -5,7 +5,7 @@ set -euo pipefail
 # from stdin so it needs no temp file or shell quoting:
 #
 #   post-review.sh <pr-number> <<'JSON'
-#   {"body": "2 findings (1 Bug, 1 Test). ...",
+#   {"body": "2 findings (1 Bug, 1 Test). ...\n\nRange: <base-oid>..<head-oid>",
 #    "comments": [{"path": "src/export.ts", "line": 40, "side": "RIGHT", "body": "**Bug**: ..."}]}
 #   JSON
 #

@@ -35,9 +35,10 @@ gh api repos/{owner}/{repo}/pulls/<n>/comments --paginate \
 
 **Real review.** A review by a bot (`bot` above: REST `user.type` `Bot`, so CodeRabbit and Copilot whatever their login) never counts, and neither does a failure stub. Every thread reply also files an empty `COMMENTED` review of its own, so an empty-bodied comment review counts only when it opened an inline thread (its `id` is some comment's `review`); an empty approval or change request counts as it is. A human inline comment that opened a thread counts as a review too.
 
-**Changed since the last real review**: the reviewed commit against the head. Fetch first, so both exist locally even for a fork's PR or a push since the last fetch: `git fetch --quiet origin "pull/<n>/head"`; a reviewed commit still missing after that (a force-push dropped it) → use the `compare` call below instead of `git log`. That's the head of the `Range: <base>..<head>` line in the newest review whose body has one (a review-prs summary); with none, the newest real review's `commit_id`. A summary's `Fixed:` line lists the commits that answered it: count lines only from the other commits, with `git log --format=%H <reviewed-oid>..<headRefOid>` and `git show --numstat <sha>` per commit.
+**Changed since the last real review**: the PR's own commits after the reviewed one, which is the head of the `Range: <base>..<head>` line in the newest review whose body has one (a review-prs summary); with none, the newest real review's `commit_id`. Fetch first, so both exist locally even for a fork's PR or a push since the last fetch: `git fetch --quiet origin "pull/<n>/head"`; a reviewed commit still missing after that (a force-push dropped it) → use the `compare` call below instead of `git log` (it does count what a merge brought in). Then list the commits, with the lines each changed: `--not` drops what a merge brought in from the base, and `--remerge-diff` (git 2.36+) shows a merge only by its conflict resolution. Leave out the commits a summary's `Fixed:` line lists (they answered it); a re-review reads the same command with `-p` instead of `--numstat`, those included.
 
 ```bash
+git fetch --quiet origin && git log --remerge-diff --numstat --format='%H %s' <reviewed-oid>..<headRefOid> --not origin/<baseRefName>
 gh api repos/{owner}/{repo}/compare/<reviewed-oid>...<headRefOid> --jq '[.files[] | {filename, additions, deletions}]'
 ```
 
@@ -80,7 +81,7 @@ GitHub rejects the **whole** review if one inline comment's line is outside the 
 ```bash
 <skill-dir>/scripts/post-review.sh <n> <<'JSON'
 {
-  "body": "2 findings (1 Bug, 1 Test). Spec: matches #41. Tests and lint pass.",
+  "body": "2 findings (1 Bug, 1 Test). Spec: matches #41. Tests and lint pass.\n\nRange: <base-oid>..<head-oid>",
   "comments": [
     {"path": "src/export.ts", "line": 40, "side": "RIGHT", "body": "**Bug**: `rows` is undefined when the query returns nothing, so this throws on an empty export. Default it to `[]`."}
   ]
@@ -110,5 +111,5 @@ Call the Skill tool with "address-review-findings" once, naming every PR that go
 
 ```bash
 gh pr view <n> --json mergeable,mergeStateStatus,baseRefName
-gh pr checks <n>            # pending → `gh pr checks <n> --watch` in the background
+gh pr checks <n>            # pending → `watch_pull_request` in T3 Code, else `gh pr checks <n> --watch` in the background
 ```

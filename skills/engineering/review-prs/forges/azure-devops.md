@@ -44,7 +44,7 @@ az devops invoke <thread-route> --resource pullRequestIterations -o json
 
 - **Real review**: any of: a non-zero `vote` from a human reviewer; an inline human thread (`threadContext` set, first comment `commentType` `text`, not `isDeleted`) by someone other than the PR's author (a general comment doesn't count); or a review-prs summary (`Range: …`). A human is an author that isn't a bot or service account (CodeRabbit posts under whatever account it was installed with, usually named for it).
 - **Reviewed commit**: a review-prs summary names its range (`Range: <base>..<head>`); use that head. Otherwise take the time of the newest real review, meaning the inline thread's `publishedDate`, or for a vote the `system` thread Azure DevOps adds when the vote is cast (`properties.CodeReviewThreadType.$value` `VoteUpdate`; property values come wrapped as `{"$type", "$value"}`), and the iteration that was newest then: its `sourceRefCommit.commitId`. No baseline found → review the whole PR.
-- **Changed since**: fetch both and diff locally: `git diff --stat <reviewed-oid> <head-oid>`. Commits the summary's `Fixed:` line lists don't count: `git log --format=%H <reviewed-oid>..<head-oid>`, then `git show --numstat <sha>` for the others.
+- **Changed since**: fetch both, then list the PR's own commits since, without what a merge brought in from the target: `git log --remerge-diff --numstat --format='%H %s' <reviewed-oid>..<head-oid> --not origin/<target branch>` (git 2.36+). Commits the summary's `Fixed:` line lists don't count. A re-review reads the same command with `-p` instead of `--numstat`, those included.
 
 A PR whose `targetRefName` is another open PR's `sourceRefName` is stacked on it.
 
