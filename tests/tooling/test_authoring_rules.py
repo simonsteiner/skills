@@ -239,6 +239,12 @@ class AuthoringRulesTest(SkillRepoTest):
                     (folder / "SKILL.md").write_text("Body.\n")
                 self.assertProblem(fragment)
 
+    def test_description_of_exactly_250_chars(self):
+        desc = "Does it. Use when " + "x" * 232
+        self.assertEqual(len(desc), 250)
+        self.skill("a", f"name: a\ndescription: >\n  {desc}\ncompatibility: Requires git.")  # folding appends a newline
+        self.assertEqual(self.problems(), [])
+
     def test_body_over_500_lines(self):
         self.skill(body="x\n" * 500)
         self.assertProblem("body is 500 lines")
