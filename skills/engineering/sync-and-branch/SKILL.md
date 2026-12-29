@@ -1,7 +1,7 @@
 ---
 name: sync-and-branch
 description: >
-  Puts work on a fresh branch cut from the up-to-date default branch (or a base the user names), carrying uncommitted changes along when they're the branch's work, or syncs a fork's default branch with its upstream. Use whenever work is to land on a new branch rather than the current one: the user says "commit this to a new branch", "move this to a feature branch", "branch off fresh main", "implement this on a new branch" or "new branch on top of feat/x", or a new task needs its own branch and PR. Also use for "sync with upstream". Not for switching to an existing branch, or a worktree the harness already set up.
+  Puts work on a fresh branch cut from the up-to-date default branch or a named base, or syncs a fork with upstream. Use when work should land on a new branch or needs its own PR. Not for switching to an existing branch or a worktree already set up.
 ---
 
 # Sync and Branch

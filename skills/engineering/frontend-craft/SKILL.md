@@ -1,7 +1,7 @@
 ---
 name: frontend-craft
 description: >
-  Designs and builds frontend UI with a deliberate point of view instead of templated defaults: picks the surface's mode, plans a compact token system, reviews the plan against the brief, builds to a quality floor, and checks the render in bounded passes. Also shapes a design direction before any code, critiques or audits existing UI, and handles bolder, quieter, simpler, or polish requests. Use when building or redesigning a website, landing page, dashboard, app screen, component, form, or settings page; when the user is unsure how a feature or screen should look, or wants design options or a direction before building; when the user asks for a UI to look less generic, better designed, bolder, or calmer; or when asked to critique, audit, or polish a frontend. Not for backend-only work.
+  Designs, builds, critiques and polishes frontend UI with a point of view, not templated defaults. Use when building, redesigning or auditing a page, app screen or component, or when the user wants design options or a bolder or calmer look.
 ---
 
 # Frontend Craft

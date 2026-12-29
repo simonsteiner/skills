@@ -1,7 +1,7 @@
 ---
 name: conventional-commit
 description: >
-  Makes the agent's git commits: writes Conventional Commits v1.0.0 messages and splits the work into atomic commits when it spans concerns. Use before every `git commit`, even a one-line one the agent could write unaided, when the user says "commit", "commit and push", "commit in logical chunks" or "commit directly to main", when committing is one step of a bigger ask (commit and open a PR, put the work on a new branch, then push), and when another workflow (review fixes, refactors, releases) reaches its commit step. Also use when asked to write or improve a commit message. Not for git work that makes no commit.
+  Writes Conventional Commits messages and splits work into atomic commits. Use before every `git commit`, even a one-line one or one step of a bigger ask ("commit and open a PR"), and when asked to write or improve a commit message.
 ---
 
 # Conventional Commit

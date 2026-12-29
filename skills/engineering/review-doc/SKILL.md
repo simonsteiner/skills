@@ -1,6 +1,7 @@
 ---
 name: review-doc
-description: Reviews a design doc, plan, RFC or spec with fresh sub-agents that never saw the conversation behind it (a paraphrase test, a simplicity-and-reuse check against the code, and an implementation-readiness check), then settles the findings with you, edits the doc, and repeats on what changed until a round comes back clean.
+description: >
+  Reviews a design doc, plan, RFC or spec with fresh sub-agents that never saw the conversation behind it, settles the findings with you, edits the doc, and repeats until a round comes back clean.
 disable-model-invocation: true
 ---
 

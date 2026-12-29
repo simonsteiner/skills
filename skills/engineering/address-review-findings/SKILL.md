@@ -2,7 +2,7 @@
 name: address-review-findings
 compatibility: Requires git, jq and an authenticated gh CLI.
 description: >
-  Works through the review feedback on GitHub pull requests (one PR, several, or a stack), pulling the unresolved threads, fixing what's real, then replying and resolving. Use when the user wants to address review comments or PR feedback, respond to a reviewer, resolve review threads or conversations, asks what's left on the PR(s), or says the review came back.
+  Works through review feedback on GitHub PRs: fixes what's real, replies and resolves the threads. Use when the user wants review comments or PR feedback addressed, threads resolved, asks what's left on a PR, or says the review came back.
 ---
 
 # Address Review Findings

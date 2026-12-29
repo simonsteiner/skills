@@ -1,7 +1,7 @@
 ---
 name: verify
 description: >
-  Checks a change by running the real program, site or script and trying to break it, not only its tests. Use before committing, pushing or opening a PR for any change to what the code does, before saying such a change works, and when the user asks to try a change out, run it for real or check that it really works. Not for changes to docs, comments or tests alone, nor for reviewing commits or a diff for bugs (review-prs).
+  Checks a change by running the real program and trying to break it. Use before committing, pushing or opening a PR that changes what the code does, and when asked to try a change for real. Not for docs or tests alone, or for diff review (review-prs).
 ---
 
 # Verify

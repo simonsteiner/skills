@@ -1,7 +1,7 @@
 ---
 name: read-postplan
 description: >
-  Reads a Postplan page, share link, comparison or version diff without sending credentials to the page. Use when the user gives a postplan.dev URL to read, review, summarize or work from, including a *.postplan.dev one. Not for publishing, editing or sharing a draft (publish-postplan).
+  Reads a Postplan page, share link, comparison or version diff without sending it credentials. Use when the user gives a postplan.dev URL to read, review, summarize or work from. Not for publishing or editing a draft (publish-postplan).
 compatibility: Requires curl. Private drafts, comparisons and diffs also need the postplan CLI, logged in. Checked against postplan 0.0.15.
 ---
 
