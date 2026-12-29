@@ -1,5 +1,11 @@
 # simonsteiner-skills
 
+## 1.25.3
+
+### Patch Changes
+
+- [#123](https://github.com/simonsteiner/skills/pull/123) [`1997cf4`](https://github.com/simonsteiner/skills/commit/1997cf4b0bd953afbe14289dc041c494ae4fdf92) Thanks [@simonsteiner](https://github.com/simonsteiner)! - Every skill's description is now at most 250 characters, down from as many as 800, so the skills take up less of each session's context. What each one does is unchanged; the lists of example phrasings that load it are shorter.
+
 ## 1.25.2
 
 ### Patch Changes
