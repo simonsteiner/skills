@@ -42,7 +42,7 @@ Skills live in buckets under [`skills/`](./skills/) and split on one axis: who c
 #### User-invoked
 
 - **[arch-review](./skills/engineering/arch-review/SKILL.md)**: Scans the codebase for deepening, coupling and maintainability candidates, saves a ranked report to docs/arch-review/, then implements the batch you confirm as one stacked PR per candidate.
-- **[docs-refactor](./skills/engineering/docs-refactor/SKILL.md)**: Refactors a repo's docs so each kind of knowledge has one home, fixes claims the code contradicts, and rewrites the agent instructions into a short AGENTS.md. Leaves a new branch with a report and a PR body.
+- **[docs-refactor](./skills/engineering/docs-refactor/SKILL.md)**: Refactors a repo's docs so each kind of knowledge has one home, fixes claims the code contradicts, and rewrites the agent instructions into a short AGENTS.md. Stages the result on a branch, uncommitted, with a report and a PR body.
 - **[review-doc](./skills/engineering/review-doc/SKILL.md)**: Reviews a design doc, plan, RFC or spec with fresh sub-agents that never saw the conversation behind it, settles the findings with you, edits the doc, and repeats until a round comes back clean.
 - **[test-review](./skills/engineering/test-review/SKILL.md)**: Reviews a project's tests for blind spots, wasted effort and how they run, saves a ranked report to docs/test-review/, then fixes the batch you confirm as one stacked PR per candidate.
 
@@ -54,16 +54,16 @@ Skills live in buckets under [`skills/`](./skills/) and split on one axis: who c
 - **[download-media](./skills/engineering/download-media/SKILL.md)**: Downloads screenshots, recordings and files attached to GitHub issues, PRs and comments, private repos included.
 - **[frontend-craft](./skills/engineering/frontend-craft/SKILL.md)**: Designs, builds, critiques and polishes frontend UI with a point of view, not templated defaults.
 - **[pr-body](./skills/engineering/pr-body/SKILL.md)**: Writes a pull request's title and body, shaped by the kind of change.
-- **[review-prs](./skills/engineering/review-prs/SKILL.md)**: Reviews PRs (GitHub, Azure DevOps) or a local diff, comments the findings inline, fixes them and resolves the threads.
+- **[review-prs](./skills/engineering/review-prs/SKILL.md)**: Reviews PRs (GitHub, Azure DevOps) or a local diff, comments PR findings inline and fixes them.
 - **[setup-lefthook](./skills/engineering/setup-lefthook/SKILL.md)**: Sets up lefthook git hooks: staged-only fixes and checks, a token budget for oversized files, an em-dash block.
-- **[sync-and-branch](./skills/engineering/sync-and-branch/SKILL.md)**: Puts work on a fresh branch cut from the up-to-date default branch or a named base, or syncs a fork with upstream.
+- **[sync-and-branch](./skills/engineering/sync-and-branch/SKILL.md)**: Puts work on a fresh branch off the latest default branch or a named base, or syncs a fork.
 - **[verify](./skills/engineering/verify/SKILL.md)**: Checks a change by running the real program and trying to break it.
 
 ### Productivity
 
 #### Model-invoked
 
-- **[publish-postplan](./skills/productivity/publish-postplan/SKILL.md)**: Publishes HTML plans, reports, comparisons and mocks to Postplan as private drafts, and updates or shares them.
+- **[publish-postplan](./skills/productivity/publish-postplan/SKILL.md)**: Publishes HTML plans, reports, comparisons and mocks to Postplan as private drafts, updates and shares them.
 - **[read-postplan](./skills/productivity/read-postplan/SKILL.md)**: Reads a Postplan page, share link, comparison or version diff without sending it credentials.
 
 <!-- skill-catalog:end -->

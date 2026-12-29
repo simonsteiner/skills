@@ -1,7 +1,7 @@
 ---
 name: frontend-craft
 description: >
-  Designs, builds, critiques and polishes frontend UI with a point of view, not templated defaults. Use when building, redesigning or auditing a page, app screen or component, or when the user wants design options or a bolder or calmer look.
+  Designs, builds, critiques and polishes frontend UI with a point of view, not templated defaults. Use when building, redesigning or auditing a page, app screen or UI component, or when the user wants design options or a bolder or calmer look.
 ---
 
 # Frontend Craft

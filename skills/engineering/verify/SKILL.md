@@ -1,7 +1,7 @@
 ---
 name: verify
 description: >
-  Checks a change by running the real program and trying to break it. Use before committing, pushing or opening a PR that changes what the code does, and when asked to try a change for real. Not for docs or tests alone, or for diff review (review-prs).
+  Checks a change by running the real program and trying to break it. Use before committing, pushing, opening a PR or reporting that a code change works, and when asked to try one for real. Not for docs or tests alone, or for diff review (review-prs).
 ---
 
 # Verify

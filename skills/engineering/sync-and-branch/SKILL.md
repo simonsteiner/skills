@@ -1,7 +1,7 @@
 ---
 name: sync-and-branch
 description: >
-  Puts work on a fresh branch cut from the up-to-date default branch or a named base, or syncs a fork with upstream. Use when work should land on a new branch or needs its own PR. Not for switching to an existing branch or a worktree already set up.
+  Puts work on a fresh branch off the latest default branch or a named base, or syncs a fork. Use when work should land on a new branch, a new task needs its own PR, or to sync with upstream. Not for an existing branch or a worktree the harness made.
 ---
 
 # Sync and Branch

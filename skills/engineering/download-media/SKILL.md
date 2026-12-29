@@ -1,7 +1,7 @@
 ---
 name: download-media
 description: >
-  Downloads screenshots, recordings and files attached to GitHub issues, PRs and comments, private repos included. Use when an issue, PR, review comment or github.com/user-attachments URL carries an image or recording the task depends on.
+  Downloads screenshots, recordings and files attached to GitHub issues, PRs and comments, private repos included. Use for a github.com/user-attachments URL, or when an issue, PR or review comment carries an attachment the task depends on.
 compatibility: Requires an authenticated gh CLI; file and ffmpeg are optional.
 ---
 

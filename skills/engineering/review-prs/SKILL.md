@@ -2,7 +2,7 @@
 name: review-prs
 compatibility: Requires git and jq (and curl for the public SonarCloud fallback), plus an authenticated gh CLI for GitHub or the az CLI with the azure-devops extension for Azure DevOps.
 description: >
-  Reviews PRs (GitHub, Azure DevOps) or a local diff, comments the findings inline, fixes them and resolves the threads. Use when the user wants PRs, a branch or a stack reviewed. Not for comments a reviewer already left (address-review-findings).
+  Reviews PRs (GitHub, Azure DevOps) or a local diff, comments PR findings inline and fixes them. Use when the user wants PRs, a branch, a stack or everything since a ref reviewed. Not for comments a reviewer already left (address-review-findings).
 ---
 
 # Review PRs
