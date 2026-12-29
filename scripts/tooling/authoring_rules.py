@@ -8,7 +8,7 @@ https://agentskills.io/skill-creation/using-scripts):
   only spec fields plus `disable-model-invocation`
 - name: 1-64 lowercase letters, digits, hyphens; no leading, trailing or doubled
   hyphen; matches its folder
-- description: non-empty string, at most 1024 chars; compatibility, when present, 1-500 chars;
+- description: non-empty string (the spec's 1024-char limit is tightened below); compatibility, when present, 1-500 chars;
   license and allowed-tools, when present, are non-empty strings
 - SKILL.md body under 500 lines and about 5,000 tokens
 - bundled files sit at most one level below the skill folder (scripts/, references/, …),
@@ -48,6 +48,7 @@ model-invoked skill, and has prompts that should and shouldn't trigger it (tooli
 From AGENTS.md: disable-model-invocation is YAML boolean `true`, `false`, or absent.
 
 Repo convention:
+- description at most 250 chars: every session loads every model-invoked one, and long trigger lists crowd each other out
 - no `metadata` field in owned skills (put credits in CREDITS.md, version in plugin.json)
 - a command in a code block runs a bundled script as `<skill-dir>/scripts/…` (not `scripts/…`
   or `./scripts/…`): agents run it from the user's repo, where a bare path names that repo's
@@ -66,6 +67,7 @@ from pathlib import Path
 from . import evals, third_party, triggers
 from .script_rules import check_script
 
+MAX_DESCRIPTION_CHARS = 250  # the spec allows 1024
 MAX_BODY_LINES = 500
 MAX_BODY_TOKENS = 5000
 CHARS_PER_TOKEN = 4  # a rough estimate for English prose; no tokenizer dependency
@@ -208,8 +210,8 @@ def _description_problems(s):
     out = []
     if not desc.strip():
         out.append("description is empty")
-    if len(desc) > 1024:
-        out.append(f"description is {len(desc)} chars, over 1024")
+    if len(desc.strip()) > MAX_DESCRIPTION_CHARS:
+        out.append(f"description is {len(desc.strip())} chars, over {MAX_DESCRIPTION_CHARS}")
     if re.search(r"<[A-Za-z/][^>]*>", desc):
         out.append("description contains an XML tag")
     if re.match(r"(I|You|We)\b", desc) or re.search(r"\b(I can|you can use|I will|I'll)\b", desc, re.IGNORECASE):

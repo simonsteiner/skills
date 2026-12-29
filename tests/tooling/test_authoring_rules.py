@@ -228,7 +228,7 @@ class AuthoringRulesTest(SkillRepoTest):
         cases = {
             "no YAML frontmatter": None,
             "disable-model-invocation is 'yes'": GOOD + "\ndisable-model-invocation: yes",
-            "over 1024": "name: {name}\ndescription: Use when " + "x" * 1024,
+            "description is 251 chars, over 250": "name: {name}\ndescription: Use when " + "x" * 242,
             "contains an XML tag": "name: {name}\ndescription: Use when <b>asked</b>.",
         }
         for fragment, frontmatter in cases.items():
