@@ -1,7 +1,7 @@
 ---
 name: attach-media
 description: >
-  Uploads local screenshots, images, GIFs, or screen recordings to GitHub and embeds them in a pull request, issue, or comment: the same attachment drag-and-drop makes in the web UI, no external hosting. Use when the user wants a screenshot or recording in a PR body, issue, or comment, asks to attach or embed an image on GitHub, or when a PR-body or review step has local before/after captures to show.
+  Uploads local screenshots, GIFs or recordings to GitHub and embeds them in a PR, issue or comment. Use when the user wants an image or recording attached on GitHub, or when a PR body or review has local before/after captures to show.
 compatibility: Requires an authenticated gh CLI (2.99+ for --attach); the fallback script also needs jq.
 ---
 

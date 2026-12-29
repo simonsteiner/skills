@@ -1,7 +1,7 @@
 ---
 name: setup-lefthook
 description: >
-  Sets up lefthook git hooks in a project: installs lefthook the way the stack expects, writes a lefthook.yml whose pre-commit jobs fix and check only what's staged, adds a per-file token budget that blocks oversized agent-written files with instructions for splitting them, and blocks em and en dashes in staged files. Use when the user wants pre-commit or pre-push hooks, asks to add or set up lefthook, wants lint, format or type checks on commit, or wants to stop agents committing huge files or em dashes.
+  Sets up lefthook git hooks: staged-only fixes and checks, a token budget for oversized files, an em-dash block. Use when the user wants pre-commit or pre-push hooks, checks on commit, or to stop agents committing huge files or em dashes.
 ---
 
 # Setup Lefthook

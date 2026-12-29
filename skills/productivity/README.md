@@ -6,7 +6,7 @@ Skills I use daily for work around the code: writing, sharing and reading. **Use
 
 ## Model-invoked
 
-- **[publish-postplan](./publish-postplan/SKILL.md)**: Publishes HTML plans, reports, comparisons and UI mocks to Postplan as private drafts, updates them later, and shares a single version through an expiring link.
-- **[read-postplan](./read-postplan/SKILL.md)**: Reads a Postplan page, share link, comparison or version diff without sending credentials to the page.
+- **[publish-postplan](./publish-postplan/SKILL.md)**: Publishes HTML plans, reports, comparisons and mocks to Postplan as private drafts, updates and shares them.
+- **[read-postplan](./read-postplan/SKILL.md)**: Reads a Postplan page, share link, comparison or version diff without sending it credentials.
 
 <!-- skill-catalog:end -->

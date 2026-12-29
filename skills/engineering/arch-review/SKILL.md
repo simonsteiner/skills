@@ -1,6 +1,7 @@
 ---
 name: arch-review
-description: Scans the codebase for deepening, coupling, and maintainability candidates, saves a ranked Markdown report with diagrams and a status table to docs/arch-review/, then implements the batch you confirm as one stacked PR per candidate, decisions recorded, loose ends audited.
+description: >
+  Scans the codebase for deepening, coupling and maintainability candidates, saves a ranked report to docs/arch-review/, then implements the batch you confirm as one stacked PR per candidate.
 disable-model-invocation: true
 ---
 

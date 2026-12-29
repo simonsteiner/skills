@@ -1,7 +1,7 @@
 ---
 name: publish-postplan
 description: >
-  Publishes HTML plans, reports, comparisons and UI mocks to Postplan as private drafts, updates them later, and shares a single version through an expiring link. Use when the user wants something put on Postplan, asks for an HTML version of a plan, spec or report, or a comparison or mock, that they can open or send as a link, or wants an earlier Postplan draft found, edited, compared, shared, made public or taken down. Not for a plan or report asked for without a page or link (that is a Markdown file in the repo), for HTML that ships in the product, or for only reading a postplan.dev URL (read-postplan).
+  Publishes HTML plans, reports, comparisons and mocks to Postplan as private drafts, updates and shares them. Use when the user wants one as a page or link or a draft changed, shared or removed. Not for in-product pages or reading one (read-postplan).
 compatibility: Requires Node 20+ and the postplan CLI, logged in. Checked against postplan 0.0.15.
 ---
 

@@ -1,6 +1,7 @@
 ---
 name: docs-refactor
-description: Refactors a repo's docs so each kind of knowledge has exactly one home (README, setup, deployment, .env.example, glossary, ADRs, principles), fixes every claim the code contradicts, and rewrites the agent instructions into a short, high-signal AGENTS.md. Stages the result on a new branch with a report and a PR body.
+description: >
+  Refactors a repo's docs so each kind of knowledge has one home, fixes claims the code contradicts, and rewrites the agent instructions into a short AGENTS.md. Stages the result on a branch, uncommitted, with a report and a PR body.
 disable-model-invocation: true
 ---
 

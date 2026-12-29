@@ -1,6 +1,7 @@
 ---
 name: test-review
-description: Reviews a project's test setup for blind spots, wasted effort, and how the tests run; saves a ranked Markdown report with a status table to docs/test-review/, then fixes the batch you confirm (tdd for blind spots, prune-tests for waste), one stacked PR per candidate, loose ends audited.
+description: >
+  Reviews a project's tests for blind spots, wasted effort and how they run, saves a ranked report to docs/test-review/, then fixes the batch you confirm as one stacked PR per candidate.
 disable-model-invocation: true
 ---
 

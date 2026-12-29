@@ -228,7 +228,7 @@ class AuthoringRulesTest(SkillRepoTest):
         cases = {
             "no YAML frontmatter": None,
             "disable-model-invocation is 'yes'": GOOD + "\ndisable-model-invocation: yes",
-            "over 1024": "name: {name}\ndescription: Use when " + "x" * 1024,
+            "description is 251 chars, over 250": "name: {name}\ndescription: Use when " + "x" * 242,
             "contains an XML tag": "name: {name}\ndescription: Use when <b>asked</b>.",
         }
         for fragment, frontmatter in cases.items():
@@ -238,6 +238,12 @@ class AuthoringRulesTest(SkillRepoTest):
                 if frontmatter is None:
                     (folder / "SKILL.md").write_text("Body.\n")
                 self.assertProblem(fragment)
+
+    def test_description_of_exactly_250_chars(self):
+        desc = "Does it. Use when " + "x" * 232
+        self.assertEqual(len(desc), 250)
+        self.skill("a", f"name: a\ndescription: >\n  {desc}\ncompatibility: Requires git.")  # folding appends a newline
+        self.assertEqual(self.problems(), [])
 
     def test_body_over_500_lines(self):
         self.skill(body="x\n" * 500)
